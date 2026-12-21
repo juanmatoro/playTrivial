@@ -57,9 +57,23 @@
                                             <segue destination="gAm-Vc-001" kind="show" identifier="goToGame" id="pLa-Sg-001"/>
                                         </connections>
                                     </button>
+                                    <button hidden="YES" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Bt-002">
+                                        <rect key="frame" x="0.0" y="364" width="353" height="60"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="50" id="pLa-Ch-003"/>
+                                        </constraints>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="tinted" image="arrow.clockwise" catalog="system" title="Continuar partida" subtitle="Partida guardada" imagePadding="8" titleAlignment="center" cornerStyle="large">
+                                            <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
+                                        </buttonConfiguration>
+                                        <connections>
+                                            <segue destination="gAm-Vc-001" kind="show" identifier="continueGame" id="pLa-Sg-002"/>
+                                        </connections>
+                                    </button>
                                 </subviews>
                                 <constraints>
                                     <constraint firstItem="pLa-Bt-001" firstAttribute="width" secondItem="pLa-St-001" secondAttribute="width" id="pLa-Cn-005"/>
+                                    <constraint firstItem="pLa-Bt-002" firstAttribute="width" secondItem="pLa-St-001" secondAttribute="width" id="pLa-Cn-006"/>
                                 </constraints>
                             </stackView>
                         </subviews>
@@ -75,6 +89,7 @@
                     <connections>
                         <outlet property="playersCountLabel" destination="pLa-Lb-002" id="pLa-Ou-001"/>
                         <outlet property="playersStepper" destination="pLa-Sp-001" id="pLa-Ou-002"/>
+                        <outlet property="continueButton" destination="pLa-Bt-002" id="pLa-Ou-003"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="pLa-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -454,6 +469,7 @@
     </scenes>
     <resources>
         <image name="arrow.counterclockwise" catalog="system" width="113" height="128"/>
+        <image name="arrow.clockwise" catalog="system" width="113" height="128"/>
         <image name="dice.fill" catalog="system" width="128" height="114"/>
         <image name="person.3.fill" catalog="system" width="128" height="62"/>
         <image name="play.fill" catalog="system" width="117" height="128"/>

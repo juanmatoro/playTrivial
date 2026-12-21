@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Player {
+struct Player: Codable {
     let name: String
     var wonCategories: Set<Category> = []
     var stats = GameStats()

@@ -37,7 +37,8 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         // Forma de cápsula (etiqueta) para diferenciarla del botón de tirar el dado
         categoryView.cornerConfiguration = .capsule()
         
-        resetGame()
+        // Los jugadores llegan desde la pantalla de selección (partida nueva o guardada)
+        startTurn()
     }
     
     override func viewDidLayoutSubviews() {
@@ -128,17 +129,29 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         tableView.reloadData()
     }
     
-    /// Pide confirmación y vuelve a la pantalla de selección de jugadores sin guardar la partida.
+    /// Pregunta si guardar la partida antes de volver a la pantalla de selección de jugadores.
     @IBAction func exitClicked(_ sender: Any) {
+        // Solo se puede guardar entre preguntas, para no esquivar una pregunta pendiente
+        let canSave = currentQuestion == nil || selectedAnswer != nil
+        
         let alert = UIAlertController(
             title: "¿Salir de la partida?",
-            message: "Se perderá el progreso de la partida.",
+            message: canSave
+                ? "Puedes guardar la partida para continuarla más tarde."
+                : "Responde a la pregunta si quieres guardar la partida.",
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Seguir jugando", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Salir", style: .destructive) { _ in
+        if canSave {
+            alert.addAction(UIAlertAction(title: "Guardar y salir", style: .default) { _ in
+                GameStorage.save(SavedGame(players: self.players, currentPlayerIndex: self.currentPlayerIndex))
+                self.navigationController?.popToRootViewController(animated: true)
+            })
+        }
+        alert.addAction(UIAlertAction(title: "Salir sin guardar", style: .destructive) { _ in
+            GameStorage.delete()
             self.navigationController?.popToRootViewController(animated: true)
         })
+        alert.addAction(UIAlertAction(title: "Seguir jugando", style: .cancel))
         present(alert, animated: true)
     }
     
@@ -178,6 +191,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Continuar", style: .default) { _ in
             if self.currentPlayer.hasWon {
+                GameStorage.delete()
                 self.performSegue(withIdentifier: "goToVictory", sender: nil)
             } else if isCorrect {
                 self.rollDiceButton.isEnabled = true

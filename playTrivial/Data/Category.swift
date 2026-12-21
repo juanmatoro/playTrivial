@@ -7,7 +7,7 @@
 
 import UIKit
 
-enum Category: Int, CaseIterable {
+enum Category: Int, CaseIterable, Codable {
     case geography
     case artAndLiterature
     case history

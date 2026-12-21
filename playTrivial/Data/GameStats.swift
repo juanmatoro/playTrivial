@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct CategoryStats {
+struct CategoryStats: Codable {
     var correct = 0
     var wrong = 0
     
@@ -17,7 +17,7 @@ struct CategoryStats {
 }
 
 /// Datos de la partida: respuestas acertadas y falladas por categoría.
-struct GameStats {
+struct GameStats: Codable {
     private(set) var byCategory: [Category: CategoryStats] = [:]
     
     mutating func register(category: Category, correct: Bool) {

@@ -30,6 +30,7 @@ playTrivial/
 │   ├── Category.swift            // Las 6 categorías: nombre, color e icono
 │   ├── Question.swift            // Modelo de pregunta
 │   ├── GameStats.swift           // Datos de la partida: aciertos y fallos por categoría
+│   ├── GameStorage.swift         // Guardar, cargar y borrar la partida (UserDefaults)
 │   ├── Player.swift              // Jugador: nombre, quesitos y estadísticas
 │   └── TrivialRepository.swift   // Banco de preguntas y funciones aleatorias
 ├── ViewControllers/
@@ -318,26 +319,68 @@ var currentPlayer: Player {
 - Tabla con **una sección por jugador**, con el ganador primero. La cabecera de cada sección resume sus quesitos, aciertos y fallos (por ejemplo, «Jugador 2 · 1 quesito · ✓ 1 · ✗ 1»), y debajo van sus 6 filas de categorías.
 - «Jugar de nuevo» reinicia la partida con los mismos jugadores.
 
-### Paso 11 · Salir de la partida
+### Paso 11 · Salir y guardar la partida
 
 En la barra de navegación del juego sustituimos el botón «atrás» por un botón **«Salir»** (`leftBarButtonItem` con `hidesBackButton`). Así no se puede abandonar la partida por accidente, ni siquiera deslizando desde el borde.
 
-Al pulsarlo pedimos confirmación. Si el jugador acepta, volvemos a la pantalla de selección de jugadores sin guardar nada:
+**Opciones al salir.** Al pulsar «Salir» aparece una alerta con tres opciones:
+
+- **Guardar y salir:** guarda la partida para continuarla más tarde.
+- **Salir sin guardar** (en rojo): se pierde el progreso.
+- **Seguir jugando.**
+
+Si hay una pregunta sin responder, la opción de guardar no aparece, para que no se pueda esquivar una pregunta difícil:
 
 ```swift
-@IBAction func exitClicked(_ sender: Any) {
-    let alert = UIAlertController(
-        title: "¿Salir de la partida?",
-        message: "Se perderá el progreso de la partida.",
-        preferredStyle: .alert
-    )
-    alert.addAction(UIAlertAction(title: "Seguir jugando", style: .cancel))
-    alert.addAction(UIAlertAction(title: "Salir", style: .destructive) { _ in
+let canSave = currentQuestion == nil || selectedAnswer != nil
+// ...
+if canSave {
+    alert.addAction(UIAlertAction(title: "Guardar y salir", style: .default) { _ in
+        GameStorage.save(SavedGame(players: self.players, currentPlayerIndex: self.currentPlayerIndex))
         self.navigationController?.popToRootViewController(animated: true)
     })
-    present(alert, animated: true)
 }
 ```
+
+**Modelos guardables.** Para poder guardar, hacemos `Codable` los modelos `Category`, `CategoryStats`, `GameStats` y `Player`. El estado de la partida se agrupa en un `SavedGame`:
+
+```swift
+struct SavedGame: Codable {
+    let players: [Player]
+    let currentPlayerIndex: Int
+}
+```
+
+**Dónde se guarda.** `GameStorage` lo guarda en `UserDefaults` como JSON, así que se conserva aunque se cierre la app:
+
+```swift
+class GameStorage {
+    static let key = "savedGame"
+
+    static func save(_ game: SavedGame) {
+        if let data = try? JSONEncoder().encode(game) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+
+    static func load() -> SavedGame? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(SavedGame.self, from: data)
+    }
+
+    static func delete() {
+        UserDefaults.standard.removeObject(forKey: key)
+    }
+}
+```
+
+**Continuar la partida.** En `PlayersViewController`, cada vez que aparece la pantalla (`viewWillAppear`) comprobamos si hay una partida guardada:
+
+- Si la hay, mostramos el botón **«Continuar partida»** con un resumen, por ejemplo «2 jugadores · Turno de Jugador 2».
+- Ese botón tiene un segue `continueGame` que pasa al juego los jugadores y el turno guardados. Por eso `GameViewController` ya no reinicia los jugadores en `viewDidLoad`: llama directamente a `startTurn()`.
+- Si se pulsa «Empezar partida» habiendo una guardada, `shouldPerformSegue(withIdentifier:sender:)` pide confirmación antes de borrarla.
+
+**Cuándo se borra la partida guardada:** al ganar, al salir sin guardar y al empezar una partida nueva.
 
 ---
 
@@ -349,10 +392,11 @@ Al pulsarlo pedimos confirmación. Si el jugador acepta, volvemos a la pantalla 
 4. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya) y **vuelves a tirar**. Si fallas, el turno pasa al siguiente jugador.
 5. El primero en conseguir los **6 quesitos** gana la partida.
 6. En la pantalla final verás cuántas preguntas ha acertado y fallado cada jugador en cada categoría.
-7. Puedes abandonar la partida en cualquier momento con **Salir** (se pierde el progreso).
+7. Con **Salir** puedes abandonar la partida, guardándola para continuarla más tarde (incluso después de cerrar la app) o sin guardar.
 
 ## Próximos pasos
 
 - Evitar que se repitan preguntas ya respondidas.
 - Guardar un histórico de partidas.
+- Guardar automáticamente después de cada respuesta.
 - Permitir escribir el nombre de cada jugador.
