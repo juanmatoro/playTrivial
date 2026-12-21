@@ -481,6 +481,8 @@ func checkAnswer(_ index: Int?) {
 
 ### Paso 15 · Multijugador en red local
 
+> 📘 Hay un tutorial detallado en [docs/TUTORIAL_MULTIJUGADOR_WIFI.md](docs/TUTORIAL_MULTIJUGADOR_WIFI.md).
+
 Varios dispositivos conectados a la **misma red Wi‑Fi** pueden jugar la misma partida, cada jugador en su móvil. Uno crea la partida y los demás se unen con un **código de 4 cifras**. No hace falta servidor ni cuenta.
 
 **Tecnología.** Usamos el framework **Network** de Apple (`NWListener`, `NWBrowser` y `NWConnection`) con Bonjour. No usamos Multipeer Connectivity porque está obsoleto desde Xcode 27.
