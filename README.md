@@ -34,7 +34,8 @@ playTrivial/
 │   ├── NetworkMessage.swift      // Mensajes y estado de la partida en red (JSON)
 │   ├── OnlineSession.swift       // Conexión en red local: anunciar, buscar y enviar mensajes
 │   ├── Player.swift              // Jugador: nombre, quesitos y estadísticas
-│   └── TrivialRepository.swift   // Banco de preguntas y funciones aleatorias
+│   ├── TrivialRepository.swift   // Banco de preguntas y funciones aleatorias
+│   └── opentdb_questions.json    // Preguntas de Open Trivia DB traducidas (paso 17)
 ├── ViewControllers/
 │   ├── PlayersViewController.swift  // Selección del número de jugadores
 │   ├── OnlineViewController.swift   // Sala de la partida en red: crear o unirse con código
@@ -562,6 +563,40 @@ func nextQuestion(of category: Category) -> Question {
 - En la partida en red las preguntas las elige el anfitrión, así que funciona igual y no cambia el protocolo.
 - Dos jugadores distintos sí pueden recibir la misma pregunta: lo que se evita es que se le repita **al mismo jugador**.
 
+### Paso 17 · Más de 2.000 preguntas de Open Trivia DB
+
+Además de las 42 preguntas propias, la app incluye **2.118 preguntas** de [Open Trivia DB](https://opentdb.com) traducidas al español de España. Son gratuitas, pero solo están en inglés y la API admite una petición cada 5 segundos, así que no se piden durante la partida: se descargan y traducen una vez y van dentro de la app. Así se juega sin conexión y el protocolo de red no cambia.
+
+**Script `scripts/opentdb/opentdb_questions.py`** (Python 3):
+
+| Comando | Qué hace |
+|---|---|
+| `download` | Descarga las preguntas de opción múltiple de las categorías equivalentes a las nuestras en `data/opentdb_en.json`. |
+| `translate` | Las traduce con un lote de la Claude API (necesita `pip install anthropic` y credenciales de la Claude Console). |
+| `merge` | Alternativa a `translate`: junta traducciones hechas por partes en `data/chunks/es_XX.json`. |
+| `export` | Genera `data/questions.json` a partir de las preguntas revisadas: desordena las respuestas y quita las repetidas o las que ya están entre las propias, porque el historial del paso 16 distingue las preguntas por su texto. |
+
+La traducción deja en `data/questions_es_review.json` cada pregunta con su original en inglés y un campo `keep`. Se han descartado 65 preguntas que no funcionan en español (juegos de palabras, siglas inglesas), con datos que pueden estar desactualizados o con respuestas erróneas en el original. Para quitar o corregir una pregunta, se edita ese fichero y se vuelve a ejecutar `export`.
+
+| Nuestra categoría | Categorías de Open Trivia DB | Preguntas |
+|---|---|---|
+| Geografía | Geography | 305 |
+| Arte y Literatura | Art, Books | 155 |
+| Historia | History | 349 |
+| Entretenimiento | Film, Music, Television | 857 |
+| Ciencias y Naturaleza | Science & Nature, Animals | 298 |
+| Deportes y Pasatiempos | Sports | 154 |
+
+**En la app.** `export` genera el JSON con el mismo formato que `Question`, así que se copia a `Data/opentdb_questions.json` y se lee con `JSONDecoder`:
+
+```swift
+static let questions: [Question] = localQuestions + openTriviaQuestions()
+```
+
+El JSON ocupa 389 KB (unos 113 KB comprimido dentro de la app). La app de Android usa exactamente el mismo fichero.
+
+**Licencia.** Las preguntas de Open Trivia DB tienen licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): se pueden usar, también comercialmente, citando la fuente, y las traducciones se comparten con la misma licencia. Por eso la pantalla de inicio muestra «Incluye preguntas de Open Trivia DB (opentdb.com), con licencia CC BY-SA 4.0».
+
 ---
 
 ## Cómo jugar
@@ -603,7 +638,7 @@ func nextQuestion(of category: Category) -> Question {
 
 ## Próximos pasos
 
-- Ampliar el banco de preguntas con The Trivia API (ver el estudio previo), si la calidad del español compensa el plan de pago.
+- Revisar a mano las preguntas traducidas (sobre todo las muy centradas en Estados Unidos) y equilibrar las categorías: Entretenimiento tiene muchas más que Arte y Literatura o Deportes.
 - Guardar un histórico de partidas.
 - Guardar automáticamente después de cada respuesta.
 - Permitir escribir el nombre de cada jugador.

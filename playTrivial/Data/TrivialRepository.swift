@@ -10,7 +10,10 @@ import Foundation
 // Las 3 primeras preguntas de cada categoría están obtenidas de https://psicologiaymente.com/cultura/preguntas-trivial
 class TrivialRepository {
     
-    static let questions: [Question] = [
+    /// Preguntas propias más las de Open Trivia DB traducidas (scripts/opentdb).
+    static let questions: [Question] = localQuestions + openTriviaQuestions()
+
+    static let localQuestions: [Question] = [
         // Geografía
         Question(category: .geography, text: "¿Cuál es el río más caudaloso del mundo?",
                  answers: ["Nilo", "Amazonas", "Yangtsé", "Misisipi"], correctAnswer: 1),
@@ -107,6 +110,17 @@ class TrivialRepository {
         Question(category: .sports, text: "¿En qué deporte se disputa el torneo de Wimbledon?",
                  answers: ["Golf", "Pádel", "Críquet", "Tenis"], correctAnswer: 3),
     ]
+    
+    /// Preguntas de Open Trivia DB (https://opentdb.com, CC BY-SA 4.0) traducidas al español.
+    static func openTriviaQuestions() -> [Question] {
+        guard let url = Bundle.main.url(forResource: "opentdb_questions", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let questions = try? JSONDecoder().decode([Question].self, from: data) else {
+            assertionFailure("No se ha podido leer opentdb_questions.json")
+            return []
+        }
+        return questions
+    }
     
     /// Simula la tirada del dado: devuelve una categoría aleatoria.
     static func randomCategory() -> Category {

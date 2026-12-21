@@ -140,6 +140,12 @@
                                     <constraint firstItem="pLa-Bt-003" firstAttribute="width" secondItem="pLa-St-001" secondAttribute="width" id="pLa-Cn-007"/>
                                 </constraints>
                             </stackView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Incluye preguntas de Open Trivia DB (opentdb.com), con licencia CC BY-SA 4.0" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="aTt-Lb-001">
+                                <rect key="frame" x="20" y="800" width="353" height="30"/>
+                                <fontDescription key="fontDescription" style="UICTFontTextStyleCaption2"/>
+                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="pLa-Sa-001"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
@@ -147,6 +153,9 @@
                             <constraint firstItem="pLa-St-001" firstAttribute="centerY" secondItem="pLa-Sa-001" secondAttribute="centerY" id="pLa-Cn-001"/>
                             <constraint firstItem="pLa-St-001" firstAttribute="leading" secondItem="pLa-Sa-001" secondAttribute="leading" constant="20" id="pLa-Cn-002"/>
                             <constraint firstItem="pLa-Sa-001" firstAttribute="trailing" secondItem="pLa-St-001" secondAttribute="trailing" constant="20" id="pLa-Cn-003"/>
+                            <constraint firstItem="aTt-Lb-001" firstAttribute="leading" secondItem="pLa-Sa-001" secondAttribute="leading" constant="20" id="aTt-Cn-001"/>
+                            <constraint firstItem="pLa-Sa-001" firstAttribute="trailing" secondItem="aTt-Lb-001" secondAttribute="trailing" constant="20" id="aTt-Cn-002"/>
+                            <constraint firstItem="pLa-Sa-001" firstAttribute="bottom" secondItem="aTt-Lb-001" secondAttribute="bottom" constant="8" id="aTt-Cn-003"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" title="Nueva partida" id="pLa-Ni-001"/>

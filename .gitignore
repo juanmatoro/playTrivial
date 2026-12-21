@@ -4,3 +4,9 @@ xcuserdata/
 DerivedData/
 build/
 .DS_Store
+
+# Script de preguntas
+scripts/opentdb/.venv/
+scripts/opentdb/data/batch_id.txt
+__pycache__/
+scripts/opentdb/data/chunks/
