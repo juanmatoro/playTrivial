@@ -16,9 +16,16 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="24" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-St-001">
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-St-001">
                                 <rect key="frame" x="20" y="250" width="353" height="352"/>
                                 <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="Logo" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Im-002">
+                                        <rect key="frame" x="111.66666666666666" y="0.0" width="130" height="140"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="130" id="pLa-Cw-002"/>
+                                            <constraint firstAttribute="height" constant="140" id="pLa-Ch-005"/>
+                                        </constraints>
+                                    </imageView>
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="person.3.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Im-001">
                                         <rect key="frame" x="116.66666666666666" y="0.0" width="120" height="80"/>
                                         <constraints>
@@ -660,6 +667,7 @@
     </scenes>
     <resources>
         <image name="arrow.counterclockwise" catalog="system" width="113" height="128"/>
+        <image name="Logo" width="266" height="285.66665649414062"/>
         <image name="antenna.radiowaves.left.and.right" catalog="system" width="128" height="99"/>
         <image name="person.badge.plus" catalog="system" width="128" height="124"/>
         <image name="wifi" catalog="system" width="128" height="92"/>
