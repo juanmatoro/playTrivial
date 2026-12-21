@@ -528,6 +528,37 @@ Varios dispositivos conectados a la **misma red Wi‑Fi** pueden jugar la misma 
   4. Para instalar en un iPhone, cada persona elige su equipo en *Signing & Capabilities* y, si hace falta, cambia el *Bundle Identifier*. **No subas esos cambios** al repo.
   5. La primera vez, el iPhone pide permiso para acceder a la **red local**: hay que aceptarlo. Si el Mac anfitrión tiene el cortafuegos activado, puede pedir permiso para aceptar conexiones.
 
+### Paso 16 · No repetir preguntas a un mismo jugador
+
+Para que a nadie le salga dos veces la misma pregunta, `GameViewController` guarda el historial de preguntas de cada jugador:
+
+```swift
+// Preguntas que ya le han salido a cada jugador (por nombre), para no repetírselas
+var askedQuestions: [String: Set<String>] = [:]
+```
+
+Al tirar el dado, `nextQuestion(of:)` elige solo entre las preguntas de la categoría que ese jugador todavía no ha visto. Cuando ya le han salido todas las de esa categoría, se borran de su historial y empieza un ciclo nuevo:
+
+```swift
+func nextQuestion(of category: Category) -> Question {
+    var asked = askedQuestions[currentPlayer.name] ?? []
+    // Si ya le han salido todas las de la categoría, empieza de nuevo con ellas
+    let categoryTexts = Set(TrivialRepository.questions(of: category).map { $0.text })
+    if categoryTexts.isSubset(of: asked) {
+        asked.subtract(categoryTexts)
+    }
+    let question = TrivialRepository.randomQuestion(of: category, excluding: asked)
+    asked.insert(question.text)
+    askedQuestions[currentPlayer.name] = asked
+    return question
+}
+```
+
+- `TrivialRepository.randomQuestion(of:excluding:)` recibe las preguntas que hay que evitar.
+- El historial se guarda con la partida (`askedQuestions` en `SavedGame`). Es opcional, así que las partidas guardadas antes de este cambio se siguen pudiendo cargar.
+- En la partida en red las preguntas las elige el anfitrión, así que funciona igual y no cambia el protocolo.
+- Dos jugadores distintos sí pueden recibir la misma pregunta: lo que se evita es que se le repita **al mismo jugador**.
+
 ---
 
 ## Cómo jugar
@@ -543,7 +574,6 @@ Varios dispositivos conectados a la **misma red Wi‑Fi** pueden jugar la misma 
 
 ## Próximos pasos
 
-- Evitar que a un mismo jugador se le repita una pregunta dentro de la misma partida (en local y en red).
 - Guardar un histórico de partidas.
 - Guardar automáticamente después de cada respuesta.
 - Permitir escribir el nombre de cada jugador.
