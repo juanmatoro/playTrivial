@@ -11,6 +11,9 @@ import Foundation
 struct SavedGame: Codable {
     let players: [Player]
     let currentPlayerIndex: Int
+    // Límite de tiempo de la partida y tiempo restante, en segundos (nil = sin límite)
+    var timeLimit: Int? = nil
+    var remainingSeconds: Int? = nil
     
     var currentPlayer: Player {
         return players[currentPlayerIndex]

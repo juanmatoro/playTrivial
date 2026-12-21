@@ -44,6 +44,22 @@
                                             <action selector="playersStepperChanged:" destination="pLa-Vc-001" eventType="valueChanged" id="pLa-Ac-001"/>
                                         </connections>
                                     </stepper>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="dUr-St-001">
+                                        <rect key="frame" x="40" y="277" width="273" height="35"/>
+                                        <subviews>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="⏱ Duración de la partida" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="dUr-Lb-001">
+                                                <rect key="frame" x="0.0" y="7" width="160" height="21"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" showsMenuAsPrimaryAction="YES" changesSelectionAsPrimaryAction="YES" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="dUr-Bt-001">
+                                                <rect key="frame" x="172" y="0.0" width="101" height="35"/>
+                                                <state key="normal" title="Sin límite"/>
+                                                <buttonConfiguration key="configuration" style="gray" title="Sin límite"/>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Bt-001">
                                         <rect key="frame" x="0.0" y="302" width="353" height="50"/>
                                         <constraints>
@@ -90,6 +106,7 @@
                         <outlet property="playersCountLabel" destination="pLa-Lb-002" id="pLa-Ou-001"/>
                         <outlet property="playersStepper" destination="pLa-Sp-001" id="pLa-Ou-002"/>
                         <outlet property="continueButton" destination="pLa-Bt-002" id="pLa-Ou-003"/>
+                        <outlet property="durationButton" destination="dUr-Bt-001" id="pLa-Ou-004"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="pLa-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -107,6 +124,12 @@
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="mAi-St-001">
                                 <rect key="frame" x="20" y="119" width="353" height="683"/>
                                 <subviews>
+                                    <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="⏱ 0:00" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="tIm-Lb-001">
+                                        <rect key="frame" x="146" y="0.0" width="61" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
                                     <stackView opaque="NO" contentMode="scaleToFill" distribution="equalSpacing" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-St-001">
                                         <rect key="frame" x="0.0" y="0.0" width="353" height="40"/>
                                         <subviews>
@@ -282,6 +305,7 @@
                         <outlet property="questionLabel" destination="qUe-Lb-001" id="gAm-Ou-004"/>
                         <outlet property="rollDiceButton" destination="rOl-Bt-001" id="gAm-Ou-005"/>
                         <outlet property="tableView" destination="tAb-Vw-001" id="gAm-Ou-006"/>
+                        <outlet property="timerLabel" destination="tIm-Lb-001" id="gAm-Ou-008"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-000" collectionClass="NSMutableArray" id="gAm-Oc-000"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-001" collectionClass="NSMutableArray" id="gAm-Oc-001"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-002" collectionClass="NSMutableArray" id="gAm-Oc-002"/>

@@ -26,6 +26,16 @@ struct Player: Codable {
         "🐧 Pingüino Preguntón"
     ]
     
+    /// Ordena a los jugadores por aciertos y, en caso de empate, por quesitos.
+    static func ranking(_ players: [Player]) -> [Player] {
+        return players.sorted { first, second in
+            if first.stats.totalCorrect != second.stats.totalCorrect {
+                return first.stats.totalCorrect > second.stats.totalCorrect
+            }
+            return first.wonCategories.count > second.wonCategories.count
+        }
+    }
+    
     /// Crea los jugadores de una partida nueva con nombres aleatorios sin repetir.
     static func randomPlayers(count: Int) -> [Player] {
         return funNames.shuffled().prefix(count).map { name in

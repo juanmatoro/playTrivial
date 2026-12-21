@@ -409,15 +409,55 @@ static func randomPlayers(count: Int) -> [Player] {
 - El emoji forma parte del nombre, así que aparece en toda la interfaz sin tocar nada más: la barra de turno, las alertas, «Continuar partida» y la pantalla de victoria.
 - Como el nombre se guarda con el jugador, se conserva al guardar y continuar la partida.
 
+### Paso 13 · Tiempo máximo de la partida
+
+Para que las partidas no se alarguen, en **Nueva partida** se puede elegir una duración máxima: Sin límite, 10, 15, 20, 30, 45 o 60 minutos.
+
+**Selector de duración.** Es un botón desplegable (`UIButton` con `menu`, `showsMenuAsPrimaryAction` y `changesSelectionAsPrimaryAction`) que se construye a partir de las opciones:
+
+```swift
+static let durationOptions: [Int?] = [nil, 10, 15, 20, 30, 45, 60]
+
+let actions = PlayersViewController.durationOptions.map { minutes in
+    UIAction(title: durationTitle(minutes), state: minutes == selectedDuration ? .on : .off) { [weak self] _ in
+        self?.selectedDuration = minutes
+    }
+}
+durationButton.menu = UIMenu(children: actions)
+```
+
+**Cuenta atrás.** `GameViewController` guarda `timeLimit` y `remainingSeconds`, en segundos (`nil` = sin límite), y muestra arriba un reloj «⏱ M:SS» que se pone en rojo en el último minuto. El reloj es una tarea asíncrona que descuenta un segundo cada vez, sin `Timer` ni Combine:
+
+```swift
+timerTask = Task { [weak self] in
+    while !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(1))
+        guard !Task.isCancelled, let self else { return }
+        self.timerTick()
+    }
+}
+```
+
+- Empieza en `viewWillAppear` y se para en `viewWillDisappear`. Así el reloj no corre mientras la partida está guardada ni en la pantalla final.
+- Al guardar, `SavedGame` incluye `timeLimit` y `remainingSeconds`, y al continuar se sigue desde el tiempo que quedaba.
+
+**Fin por tiempo.** Cuando el reloj llega a 0:00:
+
+- Si hay una pregunta sin responder o una alerta abierta, se espera a que se cierre. Así nadie pierde la respuesta porque se acabe el tiempo mientras lee. Ya no se puede guardar ni volver a tirar.
+- La partida termina con `finishIfTimeIsUp()`: borra la partida guardada y abre la pantalla final.
+- **Gana quien tenga más aciertos**. Si empatan, gana quien tenga más quesitos, y si siguen empatados es empate. La clasificación la calcula `Player.ranking(_:)`.
+- La pantalla final muestra «⏰ ¡Se acabó el tiempo!» y, por ejemplo, «Gana 🐢 Tortuga Erudita con 3 aciertos».
+- «Jugar de nuevo» reinicia la partida con el tiempo completo.
+
 ---
 
 ## Cómo jugar
 
-1. En **Nueva partida**, elige el número de jugadores (de 1 a 6) y pulsa **Empezar partida**. Cada jugador recibe al azar un nombre divertido, como «🦉 Búho Sabelotodo».
+1. En **Nueva partida**, elige el número de jugadores (de 1 a 6) y, si quieres, una **duración máxima** de la partida (hasta 60 min). Pulsa **Empezar partida**. Cada jugador recibe al azar un nombre divertido, como «🦉 Búho Sabelotodo».
 2. El jugador en turno pulsa **Tirar dado** para obtener una categoría y una pregunta.
 3. Toca la respuesta que creas correcta.
 4. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya) y **vuelves a tirar**. Si fallas, el turno pasa al siguiente jugador.
-5. El primero en conseguir los **6 quesitos** gana la partida.
+5. El primero en conseguir los **6 quesitos** gana la partida. Si se acaba el tiempo antes, gana quien tenga **más aciertos**.
 6. En la pantalla final verás cuántas preguntas ha acertado y fallado cada jugador en cada categoría.
 7. Con **Salir** puedes abandonar la partida, guardándola para continuarla más tarde (incluso después de cerrar la app) o sin guardar.
 

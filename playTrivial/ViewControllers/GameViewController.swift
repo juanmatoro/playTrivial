@@ -14,6 +14,12 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     var currentQuestion: Question?
     var selectedAnswer: Int?
     
+    // Límite de tiempo de la partida en segundos (nil = sin límite)
+    var timeLimit: Int?
+    var remainingSeconds: Int?
+    var isTimeUp = false
+    var timerTask: Task<Void, Never>?
+    
     var currentPlayer: Player {
         return players[currentPlayerIndex]
     }
@@ -24,6 +30,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     @IBOutlet weak var questionLabel: UILabel!
     @IBOutlet weak var tableView: UITableView!
     @IBOutlet weak var rollDiceButton: UIButton!
+    @IBOutlet weak var timerLabel: UILabel!
     
     // Indicador de quesitos: una vista por categoría (el tag coincide con el rawValue de Category)
     @IBOutlet var cheeseViews: [UIView]!
@@ -37,8 +44,22 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         // Forma de cápsula (etiqueta) para diferenciarla del botón de tirar el dado
         categoryView.cornerConfiguration = .capsule()
         
+        timerLabel.font = .monospacedDigitSystemFont(ofSize: 17, weight: .semibold)
+        
         // Los jugadores llegan desde la pantalla de selección (partida nueva o guardada)
         startTurn()
+        updateTimerLabel()
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        startTimer()
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // El reloj se para al salir de la pantalla (guardar, salir o pantalla final)
+        stopTimer()
     }
     
     override func viewDidLayoutSubviews() {
@@ -54,7 +75,10 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
             Player(name: player.name)
         }
         currentPlayerIndex = 0
+        remainingSeconds = timeLimit
+        isTimeUp = false
         startTurn()
+        updateTimerLabel()
     }
     
     /// Prepara la pantalla para que el jugador actual tire el dado.
@@ -129,10 +153,66 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         tableView.reloadData()
     }
     
+    // MARK: - Tiempo de la partida
+    
+    func startTimer() {
+        guard let remainingSeconds, remainingSeconds > 0, timerTask == nil else { return }
+        // Tarea asíncrona que descuenta un segundo cada vez
+        timerTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self else { return }
+                self.timerTick()
+            }
+        }
+    }
+    
+    func stopTimer() {
+        timerTask?.cancel()
+        timerTask = nil
+    }
+    
+    func timerTick() {
+        guard let seconds = remainingSeconds else { return }
+        remainingSeconds = max(seconds - 1, 0)
+        updateTimerLabel()
+        
+        if remainingSeconds == 0 {
+            stopTimer()
+            isTimeUp = true
+            rollDiceButton.isEnabled = false
+            // Si hay una pregunta pendiente o una alerta abierta, se termina al cerrarla
+            finishIfTimeIsUp()
+        }
+    }
+    
+    func updateTimerLabel() {
+        guard let remainingSeconds else {
+            timerLabel.isHidden = true
+            return
+        }
+        timerLabel.isHidden = false
+        timerLabel.text = String(format: "⏱ %d:%02d", remainingSeconds / 60, remainingSeconds % 60)
+        // En el último minuto el reloj se pone en rojo
+        timerLabel.textColor = remainingSeconds <= 60 ? .systemRed : .label
+    }
+    
+    /// Termina la partida por tiempo si se ha agotado y no hay una pregunta ni una alerta pendiente.
+    /// Devuelve true si la partida ha terminado.
+    @discardableResult
+    func finishIfTimeIsUp() -> Bool {
+        let isQuestionPending = currentQuestion != nil && selectedAnswer == nil
+        guard isTimeUp, !isQuestionPending, presentedViewController == nil else { return false }
+        GameStorage.delete()
+        performSegue(withIdentifier: "goToVictory", sender: nil)
+        return true
+    }
+    
     /// Pregunta si guardar la partida antes de volver a la pantalla de selección de jugadores.
     @IBAction func exitClicked(_ sender: Any) {
         // Solo se puede guardar entre preguntas, para no esquivar una pregunta pendiente
-        let canSave = currentQuestion == nil || selectedAnswer != nil
+        // (y no si ya se ha acabado el tiempo)
+        let canSave = (currentQuestion == nil || selectedAnswer != nil) && !isTimeUp
         
         let alert = UIAlertController(
             title: "¿Salir de la partida?",
@@ -143,7 +223,12 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         )
         if canSave {
             alert.addAction(UIAlertAction(title: "Guardar y salir", style: .default) { _ in
-                GameStorage.save(SavedGame(players: self.players, currentPlayerIndex: self.currentPlayerIndex))
+                GameStorage.save(SavedGame(
+                    players: self.players,
+                    currentPlayerIndex: self.currentPlayerIndex,
+                    timeLimit: self.timeLimit,
+                    remainingSeconds: self.remainingSeconds
+                ))
                 self.navigationController?.popToRootViewController(animated: true)
             })
         }
@@ -151,7 +236,9 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
             GameStorage.delete()
             self.navigationController?.popToRootViewController(animated: true)
         })
-        alert.addAction(UIAlertAction(title: "Seguir jugando", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Seguir jugando", style: .cancel) { _ in
+            self.finishIfTimeIsUp()
+        })
         present(alert, animated: true)
     }
     
@@ -175,13 +262,17 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
                 updateCheeses()
                 message = "Has conseguido el quesito de \(question.category.name)."
             }
-            if players.count > 1 && !currentPlayer.hasWon {
+            if isTimeUp && !currentPlayer.hasWon {
+                message += "\n\n⏰ Se acabó el tiempo."
+            } else if players.count > 1 && !currentPlayer.hasWon {
                 message += "\n\nSigue jugando \(currentPlayer.name)."
             }
         } else {
             title = "Incorrecto 😢"
             message = "La respuesta correcta era: \(question.answers[question.correctAnswer])."
-            if players.count > 1 {
+            if isTimeUp {
+                message += "\n\n⏰ Se acabó el tiempo."
+            } else if players.count > 1 {
                 let nextPlayer = players[(currentPlayerIndex + 1) % players.count]
                 message += "\n\nTurno de \(nextPlayer.name)."
             }
@@ -193,6 +284,8 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
             if self.currentPlayer.hasWon {
                 GameStorage.delete()
                 self.performSegue(withIdentifier: "goToVictory", sender: nil)
+            } else if self.finishIfTimeIsUp() {
+                return
             } else if isCorrect {
                 self.rollDiceButton.isEnabled = true
             } else {
@@ -205,8 +298,8 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "goToVictory" {
             let victoryViewController = segue.destination as! VictoryViewController
-            victoryViewController.winner = currentPlayer
             victoryViewController.players = players
+            victoryViewController.isTimeUp = isTimeUp && !currentPlayer.hasWon
             victoryViewController.onPlayAgain = { [weak self] in
                 self?.resetGame()
             }

@@ -9,10 +9,11 @@ import UIKit
 
 class VictoryViewController: UIViewController, UITableViewDataSource {
     
-    var winner: Player!
     var players: [Player] = []
+    // true si la partida ha terminado porque se acabó el tiempo
+    var isTimeUp = false
     
-    // Jugadores ordenados para mostrar primero al ganador
+    // Clasificación: primero el ganador y después el resto por aciertos
     var sortedPlayers: [Player] = []
     
     // Se ejecuta al pulsar "Jugar de nuevo" para reiniciar la partida
@@ -28,11 +29,25 @@ class VictoryViewController: UIViewController, UITableViewDataSource {
         // Do any additional setup after loading the view.
         tableView.dataSource = self
         
-        sortedPlayers = [winner] + players.filter { player in
-            player.name != winner.name
+        sortedPlayers = Player.ranking(players)
+        // Si alguien ha conseguido los 6 quesitos, es el ganador aunque tenga menos aciertos
+        if let champion = sortedPlayers.firstIndex(where: { $0.hasWon }) {
+            sortedPlayers.insert(sortedPlayers.remove(at: champion), at: 0)
         }
+        let winner = sortedPlayers[0]
         
-        if players.count > 1 {
+        if isTimeUp {
+            titleLabel.text = "⏰ ¡Se acabó el tiempo!"
+            let correct = plural(winner.stats.totalCorrect, "acierto", "aciertos")
+            let cheeses = plural(winner.wonCategories.count, "quesito", "quesitos")
+            if players.count == 1 {
+                subtitleLabel.text = "Has conseguido \(correct) y \(cheeses)"
+            } else if isDraw() {
+                subtitleLabel.text = "¡Empate! Nadie ha conseguido más aciertos ni quesitos"
+            } else {
+                subtitleLabel.text = "Gana \(winner.name) con \(correct)"
+            }
+        } else if players.count > 1 {
             titleLabel.text = "¡\(winner.name) ha ganado!"
             subtitleLabel.text = "Ha conseguido todos los quesitos"
         } else {
@@ -48,6 +63,15 @@ class VictoryViewController: UIViewController, UITableViewDataSource {
             plural(totalCorrect, "acertada", "acertadas"),
             plural(totalWrong, "fallada", "falladas")
         ].joined(separator: " · ")
+    }
+    
+    /// Hay empate si los dos primeros tienen los mismos aciertos y quesitos.
+    func isDraw() -> Bool {
+        guard sortedPlayers.count > 1 else { return false }
+        let first = sortedPlayers[0]
+        let second = sortedPlayers[1]
+        return first.wonCategories.count == second.wonCategories.count
+            && first.stats.totalCorrect == second.stats.totalCorrect
     }
     
     /// Devuelve el número con la palabra en singular o plural según corresponda.
