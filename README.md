@@ -90,7 +90,7 @@ struct Question {
 
 ### Paso 3 · Banco de preguntas y funciones aleatorias
 
-En **`TrivialRepository`** guardamos 3 preguntas por categoría (18 en total) en un array estático. Las preguntas están sacadas de [psicologiaymente.com](https://psicologiaymente.com/cultura/preguntas-trivial) y cada una tiene 4 respuestas posibles.
+En **`TrivialRepository`** guardamos 7 preguntas por categoría (42 en total) en un array estático. Las 3 primeras de cada categoría están sacadas de [psicologiaymente.com](https://psicologiaymente.com/cultura/preguntas-trivial) y el resto son de elaboración propia. Cada pregunta tiene 4 respuestas posibles.
 
 Las dos funciones clave del juego:
 
@@ -222,6 +222,5 @@ Al pulsar «Jugar de nuevo», `VictoryViewController` ejecuta `onPlayAgain` y se
 
 ## Próximos pasos
 
-- Añadir más preguntas por categoría.
 - Evitar que se repitan preguntas ya respondidas.
 - Contador de aciertos, fallos y tiradas.
