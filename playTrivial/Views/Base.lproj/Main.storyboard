@@ -1,24 +1,223 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="13122.16" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="BYZ-38-t0r">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="nAv-Co-001">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="13104.12"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
-        <!--View Controller-->
-        <scene sceneID="tne-QT-ifu">
+        <!--Trivial-->
+        <scene sceneID="gAm-Sc-001">
             <objects>
-                <viewController id="BYZ-38-t0r" customClass="ViewController" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="8bC-Xf-vdC">
-                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
+                <viewController id="gAm-Vc-001" customClass="GameViewController" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="gAm-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <color key="backgroundColor" xcode11CocoaTouchSystemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
-                        <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="mAi-St-001">
+                                <rect key="frame" x="20" y="119" width="353" height="683"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" distribution="equalSpacing" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-St-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="353" height="40"/>
+                                        <subviews>
+                                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-Vw-000">
+                                                <rect key="frame" x="0.0" y="0.0" width="40" height="40"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="40" id="cHe-Cw-000"/>
+                                                    <constraint firstAttribute="height" constant="40" id="cHe-Ch-000"/>
+                                                </constraints>
+                                            </view>
+                                            <view tag="1" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-Vw-001">
+                                                <rect key="frame" x="62.666666666666671" y="0.0" width="40" height="40"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="40" id="cHe-Cw-001"/>
+                                                    <constraint firstAttribute="height" constant="40" id="cHe-Ch-001"/>
+                                                </constraints>
+                                            </view>
+                                            <view tag="2" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-Vw-002">
+                                                <rect key="frame" x="125.33333333333334" y="0.0" width="40" height="40"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="40" id="cHe-Cw-002"/>
+                                                    <constraint firstAttribute="height" constant="40" id="cHe-Ch-002"/>
+                                                </constraints>
+                                            </view>
+                                            <view tag="3" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-Vw-003">
+                                                <rect key="frame" x="188" y="0.0" width="40" height="40"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="40" id="cHe-Cw-003"/>
+                                                    <constraint firstAttribute="height" constant="40" id="cHe-Ch-003"/>
+                                                </constraints>
+                                            </view>
+                                            <view tag="4" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-Vw-004">
+                                                <rect key="frame" x="250.66666666666666" y="0.0" width="40" height="40"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="40" id="cHe-Cw-004"/>
+                                                    <constraint firstAttribute="height" constant="40" id="cHe-Ch-004"/>
+                                                </constraints>
+                                            </view>
+                                            <view tag="5" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-Vw-005">
+                                                <rect key="frame" x="313" y="0.0" width="40" height="40"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="40" id="cHe-Cw-005"/>
+                                                    <constraint firstAttribute="height" constant="40" id="cHe-Ch-005"/>
+                                                </constraints>
+                                            </view>
+                                        </subviews>
+                                    </stackView>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="cAt-Vw-001">
+                                        <rect key="frame" x="0.0" y="56" width="353" height="52"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="cAt-St-001">
+                                                <rect key="frame" x="120" y="14" width="113" height="24"/>
+                                                <subviews>
+                                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="dice.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="cAt-Im-001">
+                                                        <rect key="frame" x="0.0" y="1" width="24" height="22"/>
+                                                        <color key="tintColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="width" constant="24" id="cAt-Cw-001"/>
+                                                            <constraint firstAttribute="height" constant="24" id="cAt-Ch-001"/>
+                                                        </constraints>
+                                                    </imageView>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Tira el dado" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="cAt-Lb-001">
+                                                        <rect key="frame" x="32" y="0.0" width="81" height="24"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                        <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="systemGrayColor"/>
+                                        <constraints>
+                                            <constraint firstItem="cAt-St-001" firstAttribute="centerX" secondItem="cAt-Vw-001" secondAttribute="centerX" id="cAt-Cn-001"/>
+                                            <constraint firstItem="cAt-St-001" firstAttribute="top" secondItem="cAt-Vw-001" secondAttribute="top" constant="14" id="cAt-Cn-002"/>
+                                            <constraint firstAttribute="bottom" secondItem="cAt-St-001" secondAttribute="bottom" constant="14" id="cAt-Cn-003"/>
+                                            <constraint firstItem="cAt-St-001" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="cAt-Vw-001" secondAttribute="leading" constant="16" id="cAt-Cn-004"/>
+                                        </constraints>
+                                    </view>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" verticalCompressionResistancePriority="751" text="Pregunta" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qUe-Lb-001">
+                                        <rect key="frame" x="0.0" y="124" width="353" height="26.333333333333343"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="none" rowHeight="-1" estimatedRowHeight="64" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="tAb-Vw-001">
+                                        <rect key="frame" x="0.0" y="166.33333333333334" width="353" height="450.66666666666663"/>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                        <prototypes>
+                                            <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" reuseIdentifier="Answer Cell" id="aNs-Ce-001" customClass="AnswerViewCell" customModule="playTrivial" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="50" width="353" height="64"/>
+                                                <autoresizingMask key="autoresizingMask"/>
+                                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="aNs-Ce-001" id="aNs-Cv-001">
+                                                    <rect key="frame" x="0.0" y="0.0" width="353" height="64"/>
+                                                    <autoresizingMask key="autoresizingMask"/>
+                                                    <subviews>
+                                                        <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="aNs-Vw-001">
+                                                            <rect key="frame" x="0.0" y="6" width="353" height="52"/>
+                                                            <subviews>
+                                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Respuesta" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="aNs-Lb-001">
+                                                                    <rect key="frame" x="16" y="16" width="321" height="20"/>
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                                    <nil key="textColor"/>
+                                                                    <nil key="highlightedColor"/>
+                                                                </label>
+                                                            </subviews>
+                                                            <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                                            <constraints>
+                                                                <constraint firstItem="aNs-Lb-001" firstAttribute="top" secondItem="aNs-Vw-001" secondAttribute="top" constant="16" id="aNs-Cn-001"/>
+                                                                <constraint firstAttribute="bottom" secondItem="aNs-Lb-001" secondAttribute="bottom" constant="16" id="aNs-Cn-002"/>
+                                                                <constraint firstItem="aNs-Lb-001" firstAttribute="leading" secondItem="aNs-Vw-001" secondAttribute="leading" constant="16" id="aNs-Cn-003"/>
+                                                                <constraint firstAttribute="trailing" secondItem="aNs-Lb-001" secondAttribute="trailing" constant="16" id="aNs-Cn-004"/>
+                                                            </constraints>
+                                                        </view>
+                                                    </subviews>
+                                                    <constraints>
+                                                        <constraint firstItem="aNs-Vw-001" firstAttribute="top" secondItem="aNs-Cv-001" secondAttribute="top" constant="6" id="aNs-Cn-005"/>
+                                                        <constraint firstAttribute="bottom" secondItem="aNs-Vw-001" secondAttribute="bottom" constant="6" id="aNs-Cn-006"/>
+                                                        <constraint firstItem="aNs-Vw-001" firstAttribute="leading" secondItem="aNs-Cv-001" secondAttribute="leading" id="aNs-Cn-007"/>
+                                                        <constraint firstAttribute="trailing" secondItem="aNs-Vw-001" secondAttribute="trailing" id="aNs-Cn-008"/>
+                                                    </constraints>
+                                                </tableViewCellContentView>
+                                                <connections>
+                                                    <outlet property="answerLabel" destination="aNs-Lb-001" id="aNs-Ou-001"/>
+                                                    <outlet property="cardView" destination="aNs-Vw-001" id="aNs-Ou-002"/>
+                                                </connections>
+                                            </tableViewCell>
+                                        </prototypes>
+                                    </tableView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="rOl-Bt-001">
+                                        <rect key="frame" x="0.0" y="633" width="353" height="50"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="50" id="rOl-Ch-001"/>
+                                        </constraints>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="filled" image="dice.fill" catalog="system" title="Tirar dado" imagePadding="8" cornerStyle="large">
+                                            <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
+                                        </buttonConfiguration>
+                                        <connections>
+                                            <action selector="rollDiceClicked:" destination="gAm-Vc-001" eventType="touchUpInside" id="rOl-Ac-001"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="gAm-Sa-001"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="mAi-St-001" firstAttribute="top" secondItem="gAm-Sa-001" secondAttribute="top" constant="16" id="mAi-Cn-001"/>
+                            <constraint firstItem="mAi-St-001" firstAttribute="leading" secondItem="gAm-Sa-001" secondAttribute="leading" constant="20" id="mAi-Cn-002"/>
+                            <constraint firstItem="gAm-Sa-001" firstAttribute="trailing" secondItem="mAi-St-001" secondAttribute="trailing" constant="20" id="mAi-Cn-003"/>
+                            <constraint firstItem="gAm-Sa-001" firstAttribute="bottom" secondItem="mAi-St-001" secondAttribute="bottom" constant="16" id="mAi-Cn-004"/>
+                        </constraints>
                     </view>
+                    <navigationItem key="navigationItem" title="Trivial" id="gAm-Ni-001"/>
+                    <connections>
+                        <outlet property="categoryImageView" destination="cAt-Im-001" id="gAm-Ou-001"/>
+                        <outlet property="categoryLabel" destination="cAt-Lb-001" id="gAm-Ou-002"/>
+                        <outlet property="categoryView" destination="cAt-Vw-001" id="gAm-Ou-003"/>
+                        <outlet property="questionLabel" destination="qUe-Lb-001" id="gAm-Ou-004"/>
+                        <outlet property="rollDiceButton" destination="rOl-Bt-001" id="gAm-Ou-005"/>
+                        <outlet property="tableView" destination="tAb-Vw-001" id="gAm-Ou-006"/>
+                        <outletCollection property="cheeseViews" destination="cHe-Vw-000" collectionClass="NSMutableArray" id="gAm-Oc-000"/>
+                        <outletCollection property="cheeseViews" destination="cHe-Vw-001" collectionClass="NSMutableArray" id="gAm-Oc-001"/>
+                        <outletCollection property="cheeseViews" destination="cHe-Vw-002" collectionClass="NSMutableArray" id="gAm-Oc-002"/>
+                        <outletCollection property="cheeseViews" destination="cHe-Vw-003" collectionClass="NSMutableArray" id="gAm-Oc-003"/>
+                        <outletCollection property="cheeseViews" destination="cHe-Vw-004" collectionClass="NSMutableArray" id="gAm-Oc-004"/>
+                        <outletCollection property="cheeseViews" destination="cHe-Vw-005" collectionClass="NSMutableArray" id="gAm-Oc-005"/>
+                    </connections>
                 </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="gAm-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
+            <point key="canvasLocation" x="1000" y="0.0"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="nAv-Sc-001">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="nAv-Co-001" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="nAv-Br-001">
+                        <rect key="frame" x="0.0" y="59" width="393" height="44"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="gAm-Vc-001" kind="relationship" relationship="rootViewController" id="nAv-Sg-001"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="nAv-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
         </scene>
     </scenes>
+    <resources>
+        <image name="dice.fill" catalog="system" width="128" height="114"/>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <systemColor name="systemGrayColor">
+            <color red="0.5568627451" green="0.5568627451" blue="0.57647058819999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+    </resources>
 </document>
