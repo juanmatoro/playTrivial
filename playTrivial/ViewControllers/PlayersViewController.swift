@@ -129,6 +129,13 @@ class PlayersViewController: UIViewController {
     }
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        if segue.identifier == "goToOnline" {
+            let onlineViewController = segue.destination as! OnlineViewController
+            onlineViewController.timeLimit = selectedDuration.map { $0 * 60 }
+            onlineViewController.questionTimeLimit = selectedQuestionTime
+            return
+        }
+        
         let gameViewController = segue.destination as! GameViewController
         if segue.identifier == "goToGame" {
             gameViewController.players = Player.randomPlayers(count: playersCount)

@@ -31,10 +31,13 @@ playTrivial/
 │   ├── Question.swift            // Modelo de pregunta
 │   ├── GameStats.swift           // Datos de la partida: aciertos y fallos por categoría
 │   ├── GameStorage.swift         // Guardar, cargar y borrar la partida (UserDefaults)
+│   ├── NetworkMessage.swift      // Mensajes y estado de la partida en red (JSON)
+│   ├── OnlineSession.swift       // Conexión en red local: anunciar, buscar y enviar mensajes
 │   ├── Player.swift              // Jugador: nombre, quesitos y estadísticas
 │   └── TrivialRepository.swift   // Banco de preguntas y funciones aleatorias
 ├── ViewControllers/
 │   ├── PlayersViewController.swift  // Selección del número de jugadores
+│   ├── OnlineViewController.swift   // Sala de la partida en red: crear o unirse con código
 │   ├── GameViewController.swift     // Pantalla de juego
 │   └── VictoryViewController.swift  // Pantalla de victoria
 ├── ViewCells/
@@ -476,6 +479,53 @@ func checkAnswer(_ index: Int?) {
 - Si hay una alerta abierta (por ejemplo, la de «Salir») cuando llega a 0, el fallo se aplica al cerrarla.
 - El tiempo por pregunta se guarda con la partida (`questionTimeLimit` en `SavedGame`) y se mantiene al continuarla.
 
+### Paso 15 · Multijugador en red local
+
+Varios dispositivos conectados a la **misma red Wi‑Fi** pueden jugar la misma partida, cada jugador en su móvil. Uno crea la partida y los demás se unen con un **código de 4 cifras**. No hace falta servidor ni cuenta.
+
+**Tecnología.** Usamos el framework **Network** de Apple (`NWListener`, `NWBrowser` y `NWConnection`) con Bonjour. No usamos Multipeer Connectivity porque está obsoleto desde Xcode 27.
+
+- **Anfitrión:** `NWListener` acepta conexiones TCP y anuncia el servicio `_playtrivial._tcp` con el nombre `Trivial-<código>`.
+- **Invitados:** `NWBrowser` busca ese nombre en la red y se conecta con `NWConnection`.
+- **Formato de cada mensaje:** 4 bytes con la longitud (big-endian), seguidos del JSON en UTF‑8.
+- **Info.plist:** hay que declarar `NSLocalNetworkUsageDescription` y `NSBonjourServices`.
+
+**El anfitrión manda.** El dispositivo que crea la partida ejecuta toda la lógica: dado, preguntas, turnos, relojes y puntuación. Después de cada cambio envía a todos el estado completo (`GameSnapshot`). Los invitados solo envían sus acciones (`rollDice`, `answer`, `continueTurn`) y pintan el estado que reciben. Así se reaprovecha casi toda la lógica de `GameViewController`.
+
+**Protocolo.** Los mensajes son un JSON con un campo `type` y solo los datos necesarios. Es el mismo formato que usa la versión Android, así que **no se debe cambiar por separado**:
+
+```json
+{"type":"hello"}
+{"type":"welcome","playerName":"🐙 Pulpo Pensador"}
+{"type":"lobby","players":["🦉 Búho Sabelotodo","🐙 Pulpo Pensador"]}
+{"type":"answer","index":2}
+{"type":"snapshot","snapshot":{"players":[...],"currentPlayerIndex":0,"isTimeUp":false,"isFinished":false}}
+```
+
+**Pantallas.**
+
+- En «Nueva partida» hay un botón **«Jugar en red»** que abre la sala (`OnlineViewController`).
+- **Crear partida:** muestra el código en grande y la lista de jugadores. «Empezar partida» se activa con 2 o más. Se aplican la duración y el tiempo por pregunta elegidos en «Nueva partida».
+- **Unirse:** escribes el código. Si en 15 segundos no se encuentra la partida, sale un aviso.
+- **En la partida:**
+  - Arriba pone «Tu turno» o «Turno de …», y debajo «Eres …».
+  - Solo el jugador con el turno puede tirar y responder. Los demás ven «Esperando a …».
+  - Tras responder, el resultado aparece en todos los dispositivos sin alertas, y el jugador pulsa «Continuar».
+- **Desconexiones:**
+  - Si un invitado se va, se saltan sus turnos.
+  - Si se va el anfitrión, los demás reciben «El anfitrión ha cerrado la partida.».
+- Las partidas en red **no se guardan**. Al terminar, el botón de la pantalla final vuelve al inicio.
+
+### Probar el multijugador en red
+
+- **En un solo Mac:** abre dos simuladores distintos y ejecuta la app en los dos. Uno crea la partida y el otro se une con el código.
+- **Con dos ordenadores:**
+  1. Los dos con el repo en el mismo commit (`git pull`), y con **Xcode 27 y el SDK de iOS 27.2**.
+  2. Los dos ordenadores, o sus iPhone, en la **misma red Wi‑Fi**. Las redes de invitados, de empresa o de hotel suelen aislar los dispositivos; una red de casa o el punto de acceso de un móvil van bien.
+  3. Con simuladores no hace falta firmar nada.
+  4. Para instalar en un iPhone, cada persona elige su equipo en *Signing & Capabilities* y, si hace falta, cambia el *Bundle Identifier*. **No subas esos cambios** al repo.
+  5. La primera vez, el iPhone pide permiso para acceder a la **red local**: hay que aceptarlo. Si el Mac anfitrión tiene el cortafuegos activado, puede pedir permiso para aceptar conexiones.
+
 ---
 
 ## Cómo jugar
@@ -486,7 +536,8 @@ func checkAnswer(_ index: Int?) {
 4. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya) y **vuelves a tirar**. Si fallas, el turno pasa al siguiente jugador.
 5. El primero en conseguir los **6 quesitos** gana la partida. Si se acaba el tiempo antes, gana quien tenga **más aciertos**.
 6. En la pantalla final verás cuántas preguntas ha acertado y fallado cada jugador en cada categoría.
-7. Con **Salir** puedes abandonar la partida, guardándola para continuarla más tarde (incluso después de cerrar la app) o sin guardar.
+7. Para jugar cada uno en su móvil, pulsa **Jugar en red**: uno crea la partida y los demás se unen con su código de 4 cifras (misma Wi‑Fi).
+8. Con **Salir** puedes abandonar la partida, guardándola para continuarla más tarde (incluso después de cerrar la app) o sin guardar.
 
 ## Próximos pasos
 
@@ -494,4 +545,4 @@ func checkAnswer(_ index: Int?) {
 - Guardar un histórico de partidas.
 - Guardar automáticamente después de cada respuesta.
 - Permitir escribir el nombre de cada jugador.
-- Hacerlo online: partidas multijugador entre varios dispositivos.
+- Jugar en red por internet (por ejemplo, con Game Center y códigos de grupo), no solo en la misma Wi‑Fi.

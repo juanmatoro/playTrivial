@@ -12,6 +12,8 @@ class VictoryViewController: UIViewController, UITableViewDataSource {
     var players: [Player] = []
     // true si la partida ha terminado porque se acabó el tiempo
     var isTimeUp = false
+    // En la partida en red no se puede repetir: el botón vuelve al inicio
+    var isOnline = false
     
     // Clasificación: primero el ganador y después el resto por aciertos
     var sortedPlayers: [Player] = []
@@ -23,11 +25,17 @@ class VictoryViewController: UIViewController, UITableViewDataSource {
     @IBOutlet weak var subtitleLabel: UILabel!
     @IBOutlet weak var summaryLabel: UILabel!
     @IBOutlet weak var tableView: UITableView!
+    @IBOutlet weak var playAgainButton: UIButton!
 
     override func viewDidLoad() {
         super.viewDidLoad()
         // Do any additional setup after loading the view.
         tableView.dataSource = self
+        
+        if isOnline {
+            playAgainButton.configuration?.title = "Volver al inicio"
+            playAgainButton.configuration?.image = UIImage(systemName: "house.fill")
+        }
         
         sortedPlayers = Player.ranking(players)
         // Si alguien ha conseguido los 6 quesitos, es el ganador aunque tenga menos aciertos

@@ -46,3 +46,20 @@ struct GameStats: Codable {
         return totalCorrect + totalWrong
     }
 }
+
+extension GameStats {
+    /// Crea las estadísticas a partir de los aciertos y fallos indexados por categoría (para la partida en red).
+    init(correct: [Int], wrong: [Int]) {
+        self.init()
+        for category in Category.allCases {
+            let index = category.rawValue
+            let stats = CategoryStats(
+                correct: index < correct.count ? correct[index] : 0,
+                wrong: index < wrong.count ? wrong[index] : 0
+            )
+            if stats.total > 0 {
+                byCategory[category] = stats
+            }
+        }
+    }
+}

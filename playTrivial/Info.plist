@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_playtrivial._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>playTrivial usa la red local para jugar partidas con otros dispositivos conectados a la misma Wi‑Fi.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -113,10 +113,24 @@
                                             <segue destination="gAm-Vc-001" kind="show" identifier="continueGame" id="pLa-Sg-002"/>
                                         </connections>
                                     </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Bt-003">
+                                        <rect key="frame" x="0.0" y="436" width="353" height="50"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="50" id="pLa-Ch-004"/>
+                                        </constraints>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="gray" image="wifi" catalog="system" title="Jugar en red" imagePadding="8" cornerStyle="large">
+                                            <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
+                                        </buttonConfiguration>
+                                        <connections>
+                                            <segue destination="oNl-Vc-001" kind="show" identifier="goToOnline" id="pLa-Sg-003"/>
+                                        </connections>
+                                    </button>
                                 </subviews>
                                 <constraints>
                                     <constraint firstItem="pLa-Bt-001" firstAttribute="width" secondItem="pLa-St-001" secondAttribute="width" id="pLa-Cn-005"/>
                                     <constraint firstItem="pLa-Bt-002" firstAttribute="width" secondItem="pLa-St-001" secondAttribute="width" id="pLa-Cn-006"/>
+                                    <constraint firstItem="pLa-Bt-003" firstAttribute="width" secondItem="pLa-St-001" secondAttribute="width" id="pLa-Cn-007"/>
                                 </constraints>
                             </stackView>
                         </subviews>
@@ -140,6 +154,115 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="pLa-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="500" y="0.0"/>
+        </scene>
+        <!--Jugar en red-->
+        <scene sceneID="oNl-Sc-001">
+            <objects>
+                <viewController id="oNl-Vc-001" customClass="OnlineViewController" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="oNl-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="20" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-St-001">
+                                <rect key="frame" x="20" y="127" width="353" height="400"/>
+                                <subviews>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Bt-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="353" height="50"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="50" id="oNl-Ch-001"/>
+                                        </constraints>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="filled" image="antenna.radiowaves.left.and.right" catalog="system" title="Crear partida" imagePadding="8" cornerStyle="large">
+                                            <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
+                                        </buttonConfiguration>
+                                        <connections>
+                                            <action selector="createClicked:" destination="oNl-Vc-001" eventType="touchUpInside" id="oNl-Ac-001"/>
+                                        </connections>
+                                    </button>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="o únete a una partida con su código" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Lb-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="353" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubheadline"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-St-002">
+                                        <rect key="frame" x="60" y="111" width="233" height="44"/>
+                                        <subviews>
+                                            <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Código" textAlignment="center" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Tf-001">
+                                                <rect key="frame" x="0.0" y="0.0" width="120" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="120" id="oNl-Cw-001"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                                <textInputTraits key="textInputTraits" keyboardType="numberPad"/>
+                                            </textField>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Bt-002">
+                                                <rect key="frame" x="132" y="0.0" width="101" height="44"/>
+                                                <state key="normal" title="Button"/>
+                                                <buttonConfiguration key="configuration" style="tinted" image="person.badge.plus" catalog="system" title="Unirse" imagePadding="8" cornerStyle="large">
+                                                    <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
+                                                </buttonConfiguration>
+                                                <connections>
+                                                    <action selector="joinClicked:" destination="oNl-Vc-001" eventType="touchUpInside" id="oNl-Ac-002"/>
+                                                </connections>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
+                                    <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="0000" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Lb-002">
+                                        <rect key="frame" x="0.0" y="0.0" width="353" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleLargeTitle"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Estado" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Lb-003">
+                                        <rect key="frame" x="0.0" y="0.0" width="353" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <button hidden="YES" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Bt-003">
+                                        <rect key="frame" x="0.0" y="350" width="353" height="50"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="50" id="oNl-Ch-002"/>
+                                        </constraints>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="filled" image="play.fill" catalog="system" title="Empezar partida" imagePadding="8" cornerStyle="large">
+                                            <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
+                                        </buttonConfiguration>
+                                        <connections>
+                                            <action selector="startClicked:" destination="oNl-Vc-001" eventType="touchUpInside" id="oNl-Ac-003"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="oNl-Bt-001" firstAttribute="width" secondItem="oNl-St-001" secondAttribute="width" id="oNl-Cn-005"/>
+                                    <constraint firstItem="oNl-Lb-003" firstAttribute="width" secondItem="oNl-St-001" secondAttribute="width" id="oNl-Cn-006"/>
+                                    <constraint firstItem="oNl-Bt-003" firstAttribute="width" secondItem="oNl-St-001" secondAttribute="width" id="oNl-Cn-007"/>
+                                </constraints>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="oNl-Sa-001"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="oNl-St-001" firstAttribute="top" secondItem="oNl-Sa-001" secondAttribute="top" constant="24" id="oNl-Cn-001"/>
+                            <constraint firstItem="oNl-St-001" firstAttribute="leading" secondItem="oNl-Sa-001" secondAttribute="leading" constant="20" id="oNl-Cn-002"/>
+                            <constraint firstItem="oNl-Sa-001" firstAttribute="trailing" secondItem="oNl-St-001" secondAttribute="trailing" constant="20" id="oNl-Cn-003"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Jugar en red" id="oNl-Ni-001"/>
+                    <connections>
+                        <outlet property="createButton" destination="oNl-Bt-001" id="oNl-Ou-001"/>
+                        <outlet property="codeTextField" destination="oNl-Tf-001" id="oNl-Ou-002"/>
+                        <outlet property="joinButton" destination="oNl-Bt-002" id="oNl-Ou-003"/>
+                        <outlet property="codeLabel" destination="oNl-Lb-002" id="oNl-Ou-004"/>
+                        <outlet property="statusLabel" destination="oNl-Lb-003" id="oNl-Ou-005"/>
+                        <outlet property="startButton" destination="oNl-Bt-003" id="oNl-Ou-006"/>
+                        <segue destination="gAm-Vc-001" kind="show" identifier="goToOnlineGame" id="oNl-Sg-001"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="oNl-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="500" y="900"/>
         </scene>
         <!--Trivial-->
         <scene sceneID="gAm-Sc-001">
@@ -293,6 +416,12 @@
                                             </tableViewCell>
                                         </prototypes>
                                     </tableView>
+                                    <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" verticalCompressionResistancePriority="752" text="Resultado" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="rEs-Lb-001">
+                                        <rect key="frame" x="0.0" y="600" width="353" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="rOl-Bt-001">
                                         <rect key="frame" x="0.0" y="633" width="353" height="50"/>
                                         <constraints>
@@ -311,6 +440,7 @@
                                     <constraint firstItem="cHe-St-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-001"/>
                                     <constraint firstItem="qUe-Lb-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-002"/>
                                     <constraint firstItem="tAb-Vw-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-003"/>
+                                    <constraint firstItem="rEs-Lb-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-005"/>
                                     <constraint firstItem="rOl-Bt-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-004"/>
                                 </constraints>
                             </stackView>
@@ -341,6 +471,7 @@
                         <outlet property="tableView" destination="tAb-Vw-001" id="gAm-Ou-006"/>
                         <outlet property="timerLabel" destination="tIm-Lb-001" id="gAm-Ou-008"/>
                         <outlet property="questionTimerLabel" destination="qTm-Lb-002" id="gAm-Ou-009"/>
+                        <outlet property="resultLabel" destination="rEs-Lb-001" id="gAm-Ou-010"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-000" collectionClass="NSMutableArray" id="gAm-Oc-000"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-001" collectionClass="NSMutableArray" id="gAm-Oc-001"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-002" collectionClass="NSMutableArray" id="gAm-Oc-002"/>
@@ -498,6 +629,7 @@
                     </view>
                     <connections>
                         <outlet property="summaryLabel" destination="vIc-Lb-003" id="vIc-Ou-001"/>
+                        <outlet property="playAgainButton" destination="vIc-Bt-001" id="vIc-Ou-005"/>
                         <outlet property="titleLabel" destination="vIc-Lb-001" id="vIc-Ou-003"/>
                         <outlet property="subtitleLabel" destination="vIc-Lb-002" id="vIc-Ou-004"/>
                         <outlet property="tableView" destination="vIc-Tb-001" id="vIc-Ou-002"/>
@@ -528,6 +660,9 @@
     </scenes>
     <resources>
         <image name="arrow.counterclockwise" catalog="system" width="113" height="128"/>
+        <image name="antenna.radiowaves.left.and.right" catalog="system" width="128" height="99"/>
+        <image name="person.badge.plus" catalog="system" width="128" height="124"/>
+        <image name="wifi" catalog="system" width="128" height="92"/>
         <image name="arrow.clockwise" catalog="system" width="113" height="128"/>
         <image name="dice.fill" catalog="system" width="128" height="114"/>
         <image name="person.3.fill" catalog="system" width="128" height="62"/>

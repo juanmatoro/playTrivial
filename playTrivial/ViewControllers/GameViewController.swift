@@ -28,6 +28,29 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         return currentQuestion != nil && selectedAnswer == nil
     }
     
+    // Partida en red (nil = todos juegan en este dispositivo)
+    var online: OnlineSession?
+    var disconnectedPlayers: Set<String> = []
+    var resultMessage: String?
+    var lastAnswerWasCorrect = false
+    var isFinished = false
+    // Estado recibido antes de cargar la vista (invitados)
+    var pendingSnapshot: GameSnapshot?
+    
+    var isOnline: Bool {
+        return online != nil
+    }
+    
+    // En la partida en red, solo el anfitrión ejecuta la lógica del juego
+    var isHost: Bool {
+        return online?.isHost ?? true
+    }
+    
+    var isMyTurn: Bool {
+        guard let online else { return true }
+        return currentPlayer.name == online.localPlayerName
+    }
+    
     var currentPlayer: Player {
         return players[currentPlayerIndex]
     }
@@ -40,6 +63,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     @IBOutlet weak var rollDiceButton: UIButton!
     @IBOutlet weak var timerLabel: UILabel!
     @IBOutlet weak var questionTimerLabel: UILabel!
+    @IBOutlet weak var resultLabel: UILabel!
     
     // Indicador de quesitos: una vista por categoría (el tag coincide con el rawValue de Category)
     @IBOutlet var cheeseViews: [UIView]!
@@ -56,9 +80,18 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         timerLabel.font = .monospacedDigitSystemFont(ofSize: 17, weight: .semibold)
         questionTimerLabel.font = .monospacedDigitSystemFont(ofSize: 17, weight: .semibold)
         
-        // Los jugadores llegan desde la pantalla de selección (partida nueva o guardada)
-        startTurn()
-        updateTimerLabel()
+        if let online {
+            navigationItem.prompt = "Eres \(online.localPlayerName ?? "")"
+            attachOnlineHandlers()
+        }
+        
+        if isHost {
+            // Los jugadores llegan desde la pantalla de selección (partida nueva, guardada o en red)
+            startTurn()
+            updateTimerLabel()
+        } else if let pendingSnapshot {
+            apply(pendingSnapshot)
+        }
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -96,9 +129,12 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         currentQuestion = nil
         selectedAnswer = nil
         questionRemainingSeconds = nil
+        resultMessage = nil
         updateQuestionTimerLabel()
         
-        if players.count > 1 {
+        if isOnline {
+            questionLabel.text = waitingText()
+        } else if players.count > 1 {
             navigationItem.title = "Turno de \(currentPlayer.name)"
             questionLabel.text = "\(currentPlayer.name), pulsa «Tirar dado» para obtener una categoría y una pregunta"
         } else {
@@ -110,11 +146,18 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         
         tableView.reloadData()
         updateCheeses()
+        syncOnline()
     }
     
     /// Pasa el turno al siguiente jugador (vuelve al primero después del último).
+    /// En la partida en red se saltan los jugadores desconectados.
     func nextTurn() {
-        currentPlayerIndex = (currentPlayerIndex + 1) % players.count
+        for _ in 0..<players.count {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.count
+            if !disconnectedPlayers.contains(currentPlayer.name) {
+                break
+            }
+        }
         startTurn()
     }
     
@@ -153,6 +196,22 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     // MARK: - Actions
     
     @IBAction func rollDiceClicked(_ sender: Any) {
+        if isOnline {
+            // En la partida en red el mismo botón sirve para continuar tras ver el resultado
+            guard isMyTurn else { return }
+            if selectedAnswer != nil {
+                isHost ? continueTurn() : online?.send(NetworkMessage(type: .continueTurn))
+            } else if !isHost {
+                online?.send(NetworkMessage(type: .rollDice))
+            } else {
+                rollDice()
+            }
+            return
+        }
+        rollDice()
+    }
+    
+    func rollDice() {
         let category = TrivialRepository.randomCategory()
         currentQuestion = TrivialRepository.randomQuestion(of: category)
         selectedAnswer = nil
@@ -167,12 +226,14 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         // No se puede volver a tirar hasta responder la pregunta
         rollDiceButton.isEnabled = false
         tableView.reloadData()
+        syncOnline()
     }
     
     // MARK: - Tiempo de la partida y de la pregunta
     
     func startTimer() {
-        guard timeLimit != nil || questionTimeLimit != nil, timerTask == nil else { return }
+        // En la partida en red los relojes solo corren en el anfitrión
+        guard isHost, timeLimit != nil || questionTimeLimit != nil, timerTask == nil else { return }
         // Tarea asíncrona que descuenta un segundo cada vez (sirve para los dos relojes)
         timerTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -191,7 +252,10 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     func timerTick() {
         questionTimerTick()
         
-        guard let seconds = remainingSeconds, !isTimeUp else { return }
+        guard let seconds = remainingSeconds, !isTimeUp else {
+            syncOnline()
+            return
+        }
         remainingSeconds = max(seconds - 1, 0)
         updateTimerLabel()
         
@@ -201,6 +265,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
             // Si hay una pregunta pendiente o una alerta abierta, se termina al cerrarla
             finishIfTimeIsUp()
         }
+        syncOnline()
     }
     
     func questionTimerTick() {
@@ -240,14 +305,31 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     /// Devuelve true si la partida ha terminado.
     @discardableResult
     func finishIfTimeIsUp() -> Bool {
-        guard isTimeUp, !isQuestionPending, presentedViewController == nil else { return false }
-        GameStorage.delete()
-        performSegue(withIdentifier: "goToVictory", sender: nil)
+        guard isTimeUp, !isQuestionPending, presentedViewController == nil, !isFinished else { return false }
+        // En red, si hay una pregunta en pantalla se termina cuando el jugador pulsa "Continuar"
+        if isOnline && currentQuestion != nil {
+            return false
+        }
+        endGame()
         return true
+    }
+    
+    /// Termina la partida y muestra la pantalla final (en la partida en red, también a los invitados).
+    func endGame() {
+        if !isOnline {
+            GameStorage.delete()
+        }
+        isFinished = true
+        syncOnline()
+        performSegue(withIdentifier: "goToVictory", sender: nil)
     }
     
     /// Pregunta si guardar la partida antes de volver a la pantalla de selección de jugadores.
     @IBAction func exitClicked(_ sender: Any) {
+        if isOnline {
+            exitOnlineGame()
+            return
+        }
         // Solo se puede guardar entre preguntas, para no esquivar una pregunta pendiente
         // (y no si ya se ha acabado el tiempo)
         let canSave = !isQuestionPending && !isTimeUp
@@ -320,12 +402,19 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
             }
         }
         
+        if isOnline {
+            // En red no hay alertas: el resultado se ve en la pantalla y el jugador pulsa "Continuar"
+            lastAnswerWasCorrect = isCorrect
+            resultMessage = onlineResultMessage(title: title, question: question, isCorrect: isCorrect)
+            syncOnline()
+            return
+        }
+        
         // Si acierta sigue tirando; si falla, el turno pasa al siguiente jugador
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Continuar", style: .default) { _ in
             if self.currentPlayer.hasWon {
-                GameStorage.delete()
-                self.performSegue(withIdentifier: "goToVictory", sender: nil)
+                self.endGame()
             } else if self.finishIfTimeIsUp() {
                 return
             } else if isCorrect {
@@ -342,10 +431,210 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
             let victoryViewController = segue.destination as! VictoryViewController
             victoryViewController.players = players
             victoryViewController.isTimeUp = isTimeUp && !currentPlayer.hasWon
+            victoryViewController.isOnline = isOnline
             victoryViewController.onPlayAgain = { [weak self] in
-                self?.resetGame()
+                guard let self else { return }
+                if self.isOnline {
+                    // En red no se repite: se vuelve al inicio
+                    self.online?.disconnect()
+                    self.navigationController?.popToRootViewController(animated: false)
+                } else {
+                    self.resetGame()
+                }
             }
         }
+    }
+    
+    // MARK: - Partida en red
+    
+    func attachOnlineHandlers() {
+        online?.onMessage = { [weak self] message, sender in
+            self?.handleOnlineMessage(message, from: sender)
+        }
+        online?.onPeerDisconnected = { [weak self] name in
+            self?.playerDisconnected(name)
+        }
+        online?.onConnectionLost = { [weak self] reason in
+            self?.connectionLost(reason)
+        }
+    }
+    
+    func handleOnlineMessage(_ message: NetworkMessage, from sender: String?) {
+        if isHost {
+            // Solo se aceptan acciones del jugador que tiene el turno
+            guard sender == currentPlayer.name, !isFinished else { return }
+            switch message.type {
+            case .rollDice:
+                if currentQuestion == nil && !isTimeUp {
+                    rollDice()
+                }
+            case .answer:
+                if let index = message.index, isQuestionPending, currentQuestion?.answers.indices.contains(index) == true {
+                    checkAnswer(index)
+                }
+            case .continueTurn:
+                continueTurn()
+            default:
+                break
+            }
+        } else if message.type == .snapshot, let snapshot = message.snapshot {
+            if isViewLoaded {
+                apply(snapshot)
+            } else {
+                pendingSnapshot = snapshot
+            }
+        }
+    }
+    
+    /// Anfitrión: tras ver el resultado, el jugador sigue (acierto) o pasa el turno (fallo).
+    func continueTurn() {
+        guard selectedAnswer != nil, !isFinished else { return }
+        if currentPlayer.hasWon || isTimeUp {
+            endGame()
+        } else if lastAnswerWasCorrect {
+            startTurn()
+        } else {
+            nextTurn()
+        }
+    }
+    
+    /// Anfitrión: un invitado se ha ido; se saltan sus turnos.
+    func playerDisconnected(_ name: String) {
+        disconnectedPlayers.insert(name)
+        guard isViewLoaded else { return }
+        if currentPlayer.name == name && !isFinished {
+            nextTurn()
+        } else {
+            syncOnline()
+        }
+    }
+    
+    /// Invitado: el anfitrión ha cerrado la partida o se ha perdido la conexión.
+    func connectionLost(_ reason: String) {
+        guard !isFinished else { return }
+        let alert = UIAlertController(title: "Partida terminada", message: reason, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Volver al inicio", style: .default) { _ in
+            self.navigationController?.popToRootViewController(animated: true)
+        })
+        presentedViewController?.dismiss(animated: false)
+        present(alert, animated: true)
+    }
+    
+    func exitOnlineGame() {
+        let alert = UIAlertController(
+            title: "¿Salir de la partida en red?",
+            message: isHost
+                ? "La partida terminará para todos los jugadores."
+                : "Dejarás la partida y se saltarán tus turnos.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Salir", style: .destructive) { _ in
+            self.online?.disconnect()
+            self.navigationController?.popToRootViewController(animated: true)
+        })
+        alert.addAction(UIAlertAction(title: "Seguir jugando", style: .cancel))
+        present(alert, animated: true)
+    }
+    
+    /// Texto del resultado que se muestra en la pantalla (el mismo formato que en Android).
+    func onlineResultMessage(title: String, question: Question, isCorrect: Bool) -> String {
+        var text = title
+        if isCorrect {
+            // El quesito ya se ha añadido: si había más aciertos en esa categoría, ya lo tenía
+            let alreadyHad = currentPlayer.stats.stats(for: question.category).correct > 1
+            text += alreadyHad
+                ? " Ya tenías el quesito de \(question.category.name)."
+                : " Has conseguido el quesito de \(question.category.name)."
+        } else {
+            text += " La respuesta correcta era: \(question.answers[question.correctAnswer])."
+        }
+        if isTimeUp {
+            text += " ⏰ Se acabó el tiempo."
+        }
+        return text
+    }
+    
+    /// Anfitrión: envía el estado de la partida a todos los invitados.
+    func syncOnline() {
+        guard let online, online.isHost else { return }
+        render()
+        online.broadcast(NetworkMessage(type: .snapshot, snapshot: makeSnapshot()))
+    }
+    
+    func makeSnapshot() -> GameSnapshot {
+        return GameSnapshot(
+            players: players.map { player in
+                GameSnapshot.PlayerState(player: player, disconnected: disconnectedPlayers.contains(player.name))
+            },
+            currentPlayerIndex: currentPlayerIndex,
+            question: currentQuestion,
+            selectedAnswer: selectedAnswer,
+            remainingSeconds: remainingSeconds,
+            questionRemainingSeconds: isQuestionPending ? questionRemainingSeconds : nil,
+            isTimeUp: isTimeUp,
+            resultMessage: resultMessage,
+            isFinished: isFinished
+        )
+    }
+    
+    /// Invitado: aplica el estado recibido del anfitrión.
+    func apply(_ snapshot: GameSnapshot) {
+        players = snapshot.players.map { $0.player }
+        disconnectedPlayers = Set(snapshot.players.filter { $0.disconnected }.map { $0.name })
+        currentPlayerIndex = snapshot.currentPlayerIndex
+        currentQuestion = snapshot.question
+        selectedAnswer = snapshot.selectedAnswer
+        remainingSeconds = snapshot.remainingSeconds
+        questionRemainingSeconds = snapshot.questionRemainingSeconds
+        isTimeUp = snapshot.isTimeUp
+        resultMessage = snapshot.resultMessage
+        render()
+        
+        if snapshot.isFinished && !isFinished {
+            isFinished = true
+            presentedViewController?.dismiss(animated: false)
+            performSegue(withIdentifier: "goToVictory", sender: nil)
+        }
+    }
+    
+    /// Pinta toda la pantalla a partir del estado actual (partida en red).
+    func render() {
+        navigationItem.title = isMyTurn ? "Tu turno" : "Turno de \(currentPlayer.name)"
+        if let question = currentQuestion {
+            showCategory(question.category)
+            questionLabel.text = question.text
+        } else {
+            showCategory(nil)
+            questionLabel.text = waitingText()
+        }
+        tableView.reloadData()
+        updateCheeses()
+        updateTimerLabel()
+        updateQuestionTimerLabel()
+        
+        // En los demás dispositivos se indica de quién es el resultado
+        if let resultMessage {
+            resultLabel.text = isMyTurn ? resultMessage : "\(currentPlayer.name): \(resultMessage)"
+        }
+        resultLabel.isHidden = resultMessage == nil
+        
+        // El botón principal sirve para tirar el dado o para continuar tras el resultado
+        if selectedAnswer != nil && !isFinished {
+            rollDiceButton.configuration?.title = isMyTurn ? "Continuar" : "Esperando a \(currentPlayer.name)"
+            rollDiceButton.configuration?.image = UIImage(systemName: "arrow.right.circle.fill")
+            rollDiceButton.isEnabled = isMyTurn
+        } else {
+            rollDiceButton.configuration?.title = isMyTurn ? "Tirar dado" : "Esperando a \(currentPlayer.name)"
+            rollDiceButton.configuration?.image = UIImage(systemName: "dice.fill")
+            rollDiceButton.isEnabled = isMyTurn && currentQuestion == nil && !isTimeUp && !isFinished
+        }
+    }
+    
+    func waitingText() -> String {
+        if isMyTurn {
+            return "Pulsa «Tirar dado» para obtener una categoría y una pregunta"
+        }
+        return "Esperando a que \(currentPlayer.name) tire el dado"
     }
     
     // MARK: - TableView
@@ -373,6 +662,11 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        checkAnswer(indexPath.row)
+        guard isMyTurn, isQuestionPending else { return }
+        if isHost {
+            checkAnswer(indexPath.row)
+        } else {
+            online?.send(NetworkMessage(type: .answer, index: indexPath.row))
+        }
     }
 }
