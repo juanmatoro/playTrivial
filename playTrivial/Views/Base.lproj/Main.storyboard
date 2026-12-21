@@ -8,6 +8,79 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
+        <!--Nueva partida-->
+        <scene sceneID="pLa-Sc-001">
+            <objects>
+                <viewController id="pLa-Vc-001" customClass="PlayersViewController" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="pLa-Vw-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="24" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-St-001">
+                                <rect key="frame" x="20" y="250" width="353" height="352"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="person.3.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Im-001">
+                                        <rect key="frame" x="116.66666666666666" y="0.0" width="120" height="80"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="120" id="pLa-Cw-001"/>
+                                            <constraint firstAttribute="height" constant="80" id="pLa-Ch-001"/>
+                                        </constraints>
+                                    </imageView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="¿Cuántos jugadores?" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Lb-001">
+                                        <rect key="frame" x="80" y="104" width="193" height="28"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="1 jugador" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Lb-002">
+                                        <rect key="frame" x="105" y="156" width="143" height="41"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle0"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <stepper opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="1" minimumValue="1" maximumValue="6" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Sp-001">
+                                        <rect key="frame" x="129.66666666666666" y="221" width="94" height="32"/>
+                                        <connections>
+                                            <action selector="playersStepperChanged:" destination="pLa-Vc-001" eventType="valueChanged" id="pLa-Ac-001"/>
+                                        </connections>
+                                    </stepper>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Bt-001">
+                                        <rect key="frame" x="0.0" y="302" width="353" height="50"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="50" id="pLa-Ch-002"/>
+                                        </constraints>
+                                        <state key="normal" title="Button"/>
+                                        <buttonConfiguration key="configuration" style="filled" image="play.fill" catalog="system" title="Empezar partida" imagePadding="8" cornerStyle="large">
+                                            <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
+                                        </buttonConfiguration>
+                                        <connections>
+                                            <segue destination="gAm-Vc-001" kind="show" identifier="goToGame" id="pLa-Sg-001"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="pLa-Bt-001" firstAttribute="width" secondItem="pLa-St-001" secondAttribute="width" id="pLa-Cn-005"/>
+                                </constraints>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="pLa-Sa-001"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="pLa-St-001" firstAttribute="centerY" secondItem="pLa-Sa-001" secondAttribute="centerY" id="pLa-Cn-001"/>
+                            <constraint firstItem="pLa-St-001" firstAttribute="leading" secondItem="pLa-Sa-001" secondAttribute="leading" constant="20" id="pLa-Cn-002"/>
+                            <constraint firstItem="pLa-Sa-001" firstAttribute="trailing" secondItem="pLa-St-001" secondAttribute="trailing" constant="20" id="pLa-Cn-003"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="Nueva partida" id="pLa-Ni-001"/>
+                    <connections>
+                        <outlet property="playersCountLabel" destination="pLa-Lb-002" id="pLa-Ou-001"/>
+                        <outlet property="playersStepper" destination="pLa-Sp-001" id="pLa-Ou-002"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="pLa-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="500" y="0.0"/>
+        </scene>
         <!--Trivial-->
         <scene sceneID="gAm-Sc-001">
             <objects>
@@ -345,6 +418,8 @@
                     </view>
                     <connections>
                         <outlet property="summaryLabel" destination="vIc-Lb-003" id="vIc-Ou-001"/>
+                        <outlet property="titleLabel" destination="vIc-Lb-001" id="vIc-Ou-003"/>
+                        <outlet property="subtitleLabel" destination="vIc-Lb-002" id="vIc-Ou-004"/>
                         <outlet property="tableView" destination="vIc-Tb-001" id="vIc-Ou-002"/>
                     </connections>
                 </viewController>
@@ -363,7 +438,7 @@
                     </navigationBar>
                     <nil name="viewControllers"/>
                     <connections>
-                        <segue destination="gAm-Vc-001" kind="relationship" relationship="rootViewController" id="nAv-Sg-001"/>
+                        <segue destination="pLa-Vc-001" kind="relationship" relationship="rootViewController" id="nAv-Sg-001"/>
                     </connections>
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="nAv-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -374,6 +449,8 @@
     <resources>
         <image name="arrow.counterclockwise" catalog="system" width="113" height="128"/>
         <image name="dice.fill" catalog="system" width="128" height="114"/>
+        <image name="person.3.fill" catalog="system" width="128" height="62"/>
+        <image name="play.fill" catalog="system" width="117" height="128"/>
         <image name="trophy.fill" catalog="system" width="128" height="114"/>
         <systemColor name="secondaryLabelColor">
             <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>

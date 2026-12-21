@@ -30,8 +30,10 @@ playTrivial/
 │   ├── Category.swift            // Las 6 categorías: nombre, color e icono
 │   ├── Question.swift            // Modelo de pregunta
 │   ├── GameStats.swift           // Datos de la partida: aciertos y fallos por categoría
+│   ├── Player.swift              // Jugador: nombre, quesitos y estadísticas
 │   └── TrivialRepository.swift   // Banco de preguntas y funciones aleatorias
 ├── ViewControllers/
+│   ├── PlayersViewController.swift  // Selección del número de jugadores
 │   ├── GameViewController.swift     // Pantalla de juego
 │   └── VictoryViewController.swift  // Pantalla de victoria
 ├── ViewCells/
@@ -259,15 +261,76 @@ func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> U
 
 ---
 
+### Paso 10 · Multijugador por turnos
+
+Varios jugadores (de 1 a 6) se turnan en el mismo dispositivo. Seguimos las reglas del Trivial clásico: **si aciertas, sigues tirando; si fallas, el turno pasa al siguiente jugador**. Gana el primero que consigue los 6 quesitos.
+
+**Modelo.** Cada jugador guarda sus propios quesitos y estadísticas en `Player.swift`:
+
+```swift
+struct Player {
+    let name: String
+    var wonCategories: Set<Category> = []
+    var stats = GameStats()
+
+    var hasWon: Bool {
+        return wonCategories.count == Category.allCases.count
+    }
+}
+```
+
+**Pantalla de selección de jugadores.** Añadimos al storyboard un `PlayersViewController` («Nueva partida») y lo ponemos como raíz del Navigation Controller, en lugar del juego:
+
+- Un `UIStepper` con `minimumValue = 1` y `maximumValue = 6`. Al cambiar, el label muestra «1 jugador», «2 jugadores»…
+- Un botón **«Empezar partida»** con un segue *Show* (`goToGame`) hacia el `GameViewController`.
+- En `prepare(for:sender:)` creamos los jugadores:
+
+```swift
+gameViewController.players = (1...playersCount).map { number in
+    Player(name: "Jugador \(number)")
+}
+```
+
+**Lógica de turnos en `GameViewController`.** Las variables `wonCategories` y `gameStats` del paso 9 pasan a cada jugador. El controlador guarda ahora la lista de jugadores y el índice del jugador en turno:
+
+```swift
+var players: [Player] = [Player(name: "Jugador 1")]
+var currentPlayerIndex = 0
+
+var currentPlayer: Player {
+    return players[currentPlayerIndex]
+}
+```
+
+- `checkAnswer(_:)` registra la respuesta y el quesito en `players[currentPlayerIndex]`.
+- Al cerrar la alerta:
+  - si el jugador ya tiene los 6 quesitos, se abre la pantalla de victoria;
+  - si ha acertado, vuelve a tirar;
+  - si ha fallado, se llama a `nextTurn()`.
+- `nextTurn()` avanza al siguiente jugador con `(currentPlayerIndex + 1) % players.count` y llama a `startTurn()`.
+- `startTurn()` limpia la pregunta, pone en la barra de navegación «Turno de Jugador N» y muestra en el indicador **los quesitos del jugador en turno**.
+- Las alertas indican si el jugador sigue («Sigue jugando Jugador 2») o a quién le toca («Turno de Jugador 3»).
+
+**Pantalla de victoria.** Recibe el ganador y todos los jugadores:
+
+- Título «¡Jugador N ha ganado!», o «¡Has ganado!» si juega una sola persona.
+- Línea de resumen con los totales de la partida, sumando a todos los jugadores.
+- Tabla con **una sección por jugador**, con el ganador primero. La cabecera de cada sección resume sus quesitos, aciertos y fallos (por ejemplo, «Jugador 2 · 1 quesito · ✓ 1 · ✗ 1»), y debajo van sus 6 filas de categorías.
+- «Jugar de nuevo» reinicia la partida con los mismos jugadores.
+
+---
+
 ## Cómo jugar
 
-1. Pulsa **Tirar dado** para obtener una categoría y una pregunta.
-2. Toca la respuesta que creas correcta.
-3. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya).
-4. Consigue los **6 quesitos** para ganar la partida.
-5. En la pantalla final verás cuántas preguntas has acertado y fallado en cada categoría.
+1. En **Nueva partida**, elige el número de jugadores (de 1 a 6) y pulsa **Empezar partida**.
+2. El jugador en turno pulsa **Tirar dado** para obtener una categoría y una pregunta.
+3. Toca la respuesta que creas correcta.
+4. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya) y **vuelves a tirar**. Si fallas, el turno pasa al siguiente jugador.
+5. El primero en conseguir los **6 quesitos** gana la partida.
+6. En la pantalla final verás cuántas preguntas ha acertado y fallado cada jugador en cada categoría.
 
 ## Próximos pasos
 
 - Evitar que se repitan preguntas ya respondidas.
 - Guardar un histórico de partidas.
+- Permitir escribir el nombre de cada jugador.

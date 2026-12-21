@@ -9,10 +9,14 @@ import UIKit
 
 class GameViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     
+    var players: [Player] = [Player(name: "Jugador 1")]
+    var currentPlayerIndex = 0
     var currentQuestion: Question?
     var selectedAnswer: Int?
-    var wonCategories: Set<Category> = []
-    var gameStats = GameStats()
+    
+    var currentPlayer: Player {
+        return players[currentPlayerIndex]
+    }
     
     @IBOutlet weak var categoryView: UIView!
     @IBOutlet weak var categoryImageView: UIImageView!
@@ -44,17 +48,37 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     }
     
     func resetGame() {
-        wonCategories = []
-        gameStats = GameStats()
+        // Mismos jugadores, pero sin quesitos ni estadísticas
+        players = players.map { player in
+            Player(name: player.name)
+        }
+        currentPlayerIndex = 0
+        startTurn()
+    }
+    
+    /// Prepara la pantalla para que el jugador actual tire el dado.
+    func startTurn() {
         currentQuestion = nil
         selectedAnswer = nil
         
+        if players.count > 1 {
+            navigationItem.title = "Turno de \(currentPlayer.name)"
+            questionLabel.text = "\(currentPlayer.name), pulsa «Tirar dado» para obtener una categoría y una pregunta"
+        } else {
+            navigationItem.title = "Trivial"
+            questionLabel.text = "Pulsa «Tirar dado» para obtener una categoría y una pregunta"
+        }
         showCategory(nil)
-        questionLabel.text = "Pulsa «Tirar dado» para obtener una categoría y una pregunta"
         rollDiceButton.isEnabled = true
         
         tableView.reloadData()
         updateCheeses()
+    }
+    
+    /// Pasa el turno al siguiente jugador (vuelve al primero después del último).
+    func nextTurn() {
+        currentPlayerIndex = (currentPlayerIndex + 1) % players.count
+        startTurn()
     }
     
     /// Muestra la categoría actual como una etiqueta informativa (no pulsable).
@@ -75,10 +99,11 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         }
     }
     
+    /// Muestra los quesitos del jugador que tiene el turno.
     func updateCheeses() {
         for cheeseView in cheeseViews {
             let category = Category(rawValue: cheeseView.tag)!
-            if wonCategories.contains(category) {
+            if currentPlayer.wonCategories.contains(category) {
                 cheeseView.backgroundColor = category.color
                 cheeseView.setBorder(width: 0, color: category.color)
             } else {
@@ -109,30 +134,41 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         selectedAnswer = index
         tableView.reloadData()
         
-        gameStats.register(category: question.category, correct: question.isCorrect(answer: index))
+        let isCorrect = question.isCorrect(answer: index)
+        players[currentPlayerIndex].stats.register(category: question.category, correct: isCorrect)
         
         let title: String
-        let message: String
-        if question.isCorrect(answer: index) {
+        var message: String
+        if isCorrect {
             title = "¡Correcto! 🎉"
-            if wonCategories.contains(question.category) {
+            if currentPlayer.wonCategories.contains(question.category) {
                 message = "Ya tenías el quesito de \(question.category.name)."
             } else {
-                wonCategories.insert(question.category)
+                players[currentPlayerIndex].wonCategories.insert(question.category)
                 updateCheeses()
                 message = "Has conseguido el quesito de \(question.category.name)."
+            }
+            if players.count > 1 && !currentPlayer.hasWon {
+                message += "\n\nSigue jugando \(currentPlayer.name)."
             }
         } else {
             title = "Incorrecto 😢"
             message = "La respuesta correcta era: \(question.answers[question.correctAnswer])."
+            if players.count > 1 {
+                let nextPlayer = players[(currentPlayerIndex + 1) % players.count]
+                message += "\n\nTurno de \(nextPlayer.name)."
+            }
         }
         
+        // Si acierta sigue tirando; si falla, el turno pasa al siguiente jugador
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Continuar", style: .default) { _ in
-            if self.wonCategories.count == Category.allCases.count {
+            if self.currentPlayer.hasWon {
                 self.performSegue(withIdentifier: "goToVictory", sender: nil)
-            } else {
+            } else if isCorrect {
                 self.rollDiceButton.isEnabled = true
+            } else {
+                self.nextTurn()
             }
         })
         present(alert, animated: true)
@@ -141,7 +177,8 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "goToVictory" {
             let victoryViewController = segue.destination as! VictoryViewController
-            victoryViewController.gameStats = gameStats
+            victoryViewController.winner = currentPlayer
+            victoryViewController.players = players
             victoryViewController.onPlayAgain = { [weak self] in
                 self?.resetGame()
             }
