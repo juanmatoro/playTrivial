@@ -10,7 +10,7 @@ import UIKit
 class PlayersViewController: UIViewController {
     
     static let minPlayers = 1
-    static let maxPlayers = 6
+    static let maxPlayers = Player.funNames.count
     
     var savedGame: SavedGame?
     
@@ -83,9 +83,7 @@ class PlayersViewController: UIViewController {
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         let gameViewController = segue.destination as! GameViewController
         if segue.identifier == "goToGame" {
-            gameViewController.players = (1...playersCount).map { number in
-                Player(name: "Jugador \(number)")
-            }
+            gameViewController.players = Player.randomPlayers(count: playersCount)
         } else if segue.identifier == "continueGame", let savedGame {
             gameViewController.players = savedGame.players
             gameViewController.currentPlayerIndex = savedGame.currentPlayerIndex

@@ -382,11 +382,38 @@ class GameStorage {
 
 **Cuándo se borra la partida guardada:** al ganar, al salir sin guardar y al empezar una partida nueva.
 
+### Paso 12 · Nombres divertidos para los jugadores
+
+Para mejorar la experiencia, en lugar de «Jugador 1», «Jugador 2»… cada jugador recibe al azar un nombre de animal sabio con su emoji. En `Player.swift`:
+
+```swift
+static let funNames = [
+    "🦉 Búho Sabelotodo",
+    "🐙 Pulpo Pensador",
+    "🦊 Zorro Listillo",
+    "🐢 Tortuga Erudita",
+    "🦄 Unicornio Curioso",
+    "🐧 Pingüino Preguntón"
+]
+
+/// Crea los jugadores de una partida nueva con nombres aleatorios sin repetir.
+static func randomPlayers(count: Int) -> [Player] {
+    return funNames.shuffled().prefix(count).map { name in
+        Player(name: name)
+    }
+}
+```
+
+- `PlayersViewController` crea los jugadores con `Player.randomPlayers(count: playersCount)`.
+- El máximo de jugadores es `Player.funNames.count`, así que siempre hay un nombre distinto para cada uno.
+- El emoji forma parte del nombre, así que aparece en toda la interfaz sin tocar nada más: la barra de turno, las alertas, «Continuar partida» y la pantalla de victoria.
+- Como el nombre se guarda con el jugador, se conserva al guardar y continuar la partida.
+
 ---
 
 ## Cómo jugar
 
-1. En **Nueva partida**, elige el número de jugadores (de 1 a 6) y pulsa **Empezar partida**.
+1. En **Nueva partida**, elige el número de jugadores (de 1 a 6) y pulsa **Empezar partida**. Cada jugador recibe al azar un nombre divertido, como «🦉 Búho Sabelotodo».
 2. El jugador en turno pulsa **Tirar dado** para obtener una categoría y una pregunta.
 3. Toca la respuesta que creas correcta.
 4. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya) y **vuelves a tirar**. Si fallas, el turno pasa al siguiente jugador.
@@ -400,3 +427,4 @@ class GameStorage {
 - Guardar un histórico de partidas.
 - Guardar automáticamente después de cada respuesta.
 - Permitir escribir el nombre de cada jugador.
+- Hacerlo online: partidas multijugador entre varios dispositivos.

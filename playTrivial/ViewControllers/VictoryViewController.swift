@@ -70,8 +70,7 @@ class VictoryViewController: UIViewController, UITableViewDataSource {
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         guard players.count > 1 else { return nil }
         let player = sortedPlayers[section]
-        let cheeses = plural(player.wonCategories.count, "quesito", "quesitos")
-        return "\(player.name) · \(cheeses) · ✓ \(player.stats.totalCorrect) · ✗ \(player.stats.totalWrong)"
+        return "\(player.name) · 🧀 \(player.wonCategories.count) · ✓ \(player.stats.totalCorrect) · ✗ \(player.stats.totalWrong)"
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {

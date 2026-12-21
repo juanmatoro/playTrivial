@@ -9,7 +9,7 @@ import UIKit
 
 class GameViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     
-    var players: [Player] = [Player(name: "Jugador 1")]
+    var players: [Player] = Player.randomPlayers(count: 1)
     var currentPlayerIndex = 0
     var currentQuestion: Question?
     var selectedAnswer: Int?
