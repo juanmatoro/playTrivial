@@ -449,13 +449,40 @@ timerTask = Task { [weak self] in
 - La pantalla final muestra «⏰ ¡Se acabó el tiempo!» y, por ejemplo, «Gana 🐢 Tortuga Erudita con 3 aciertos».
 - «Jugar de nuevo» reinicia la partida con el tiempo completo.
 
+### Paso 14 · Tiempo por pregunta
+
+Para que nadie se quede pensando demasiado, en **Nueva partida** también se puede elegir el tiempo máximo para responder cada pregunta: Sin límite, 30, 45, 60 o 90 segundos. Es otro botón desplegable igual que el de la duración. Los dos tienen el mismo ancho fijo para que las filas queden alineadas.
+
+**Cuenta atrás de la pregunta.** `GameViewController` guarda `questionTimeLimit` y `questionRemainingSeconds`:
+
+- Al tirar el dado empieza la cuenta atrás, que se muestra como «⏳ N s» entre la categoría y la pregunta. En los últimos 10 segundos se pone en rojo.
+- Usa la misma tarea asíncrona que el reloj de la partida: en cada segundo, `timerTick()` llama también a `questionTimerTick()`.
+- Al responder, el contador desaparece.
+
+**Si se agota el tiempo, cuenta como fallo.** `checkAnswer(_:)` recibe ahora un `Int?`, y `nil` significa que se acabó el tiempo:
+
+```swift
+func checkAnswer(_ index: Int?) {
+    // ...
+    // -1 marca la pregunta como respondida sin resaltar ninguna respuesta en rojo
+    selectedAnswer = index ?? -1
+    let isCorrect = index.map { question.isCorrect(answer: $0) } ?? false
+    // ...
+    title = index == nil ? "⏳ ¡Tiempo agotado!" : "Incorrecto 😢"
+}
+```
+
+- Se registra como fallo en las estadísticas, se marca en verde la respuesta correcta y el turno pasa al siguiente jugador.
+- Si hay una alerta abierta (por ejemplo, la de «Salir») cuando llega a 0, el fallo se aplica al cerrarla.
+- El tiempo por pregunta se guarda con la partida (`questionTimeLimit` en `SavedGame`) y se mantiene al continuarla.
+
 ---
 
 ## Cómo jugar
 
-1. En **Nueva partida**, elige el número de jugadores (de 1 a 6) y, si quieres, una **duración máxima** de la partida (hasta 60 min). Pulsa **Empezar partida**. Cada jugador recibe al azar un nombre divertido, como «🦉 Búho Sabelotodo».
+1. En **Nueva partida**, elige el número de jugadores (de 1 a 6) y, si quieres, una **duración máxima** de la partida (hasta 60 min) y un **tiempo por pregunta** (de 30 a 90 s). Pulsa **Empezar partida**. Cada jugador recibe al azar un nombre divertido, como «🦉 Búho Sabelotodo».
 2. El jugador en turno pulsa **Tirar dado** para obtener una categoría y una pregunta.
-3. Toca la respuesta que creas correcta.
+3. Toca la respuesta que creas correcta. Si hay tiempo por pregunta y se agota, cuenta como fallo.
 4. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya) y **vuelves a tirar**. Si fallas, el turno pasa al siguiente jugador.
 5. El primero en conseguir los **6 quesitos** gana la partida. Si se acaba el tiempo antes, gana quien tenga **más aciertos**.
 6. En la pantalla final verás cuántas preguntas ha acertado y fallado cada jugador en cada categoría.

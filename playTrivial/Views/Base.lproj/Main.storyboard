@@ -44,6 +44,9 @@
                                             <action selector="playersStepperChanged:" destination="pLa-Vc-001" eventType="valueChanged" id="pLa-Ac-001"/>
                                         </connections>
                                     </stepper>
+                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="trailing" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="sEt-St-001">
+                                        <rect key="frame" x="40" y="277" width="273" height="78"/>
+                                        <subviews>
                                     <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="dUr-St-001">
                                         <rect key="frame" x="40" y="277" width="273" height="35"/>
                                         <subviews>
@@ -55,9 +58,33 @@
                                             </label>
                                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" showsMenuAsPrimaryAction="YES" changesSelectionAsPrimaryAction="YES" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="dUr-Bt-001">
                                                 <rect key="frame" x="172" y="0.0" width="101" height="35"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="120" id="dUr-Cw-001"/>
+                                                </constraints>
                                                 <state key="normal" title="Sin límite"/>
                                                 <buttonConfiguration key="configuration" style="gray" title="Sin límite"/>
                                             </button>
+                                        </subviews>
+                                    </stackView>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="qTm-St-001">
+                                        <rect key="frame" x="0.0" y="43" width="273" height="35"/>
+                                        <subviews>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="⏳ Tiempo por pregunta" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qTm-Lb-001">
+                                                <rect key="frame" x="0.0" y="7" width="160" height="21"/>
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                <nil key="textColor"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" showsMenuAsPrimaryAction="YES" changesSelectionAsPrimaryAction="YES" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="qTm-Bt-001">
+                                                <rect key="frame" x="172" y="0.0" width="101" height="35"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="120" id="qTm-Cw-001"/>
+                                                </constraints>
+                                                <state key="normal" title="Sin límite"/>
+                                                <buttonConfiguration key="configuration" style="gray" title="Sin límite"/>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
                                         </subviews>
                                     </stackView>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="pLa-Bt-001">
@@ -107,6 +134,7 @@
                         <outlet property="playersStepper" destination="pLa-Sp-001" id="pLa-Ou-002"/>
                         <outlet property="continueButton" destination="pLa-Bt-002" id="pLa-Ou-003"/>
                         <outlet property="durationButton" destination="dUr-Bt-001" id="pLa-Ou-004"/>
+                        <outlet property="questionTimeButton" destination="qTm-Bt-001" id="pLa-Ou-005"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="pLa-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -209,6 +237,12 @@
                                             <constraint firstAttribute="trailing" secondItem="cAt-St-001" secondAttribute="trailing" constant="16" id="cAt-Cn-006"/>
                                         </constraints>
                                     </view>
+                                    <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="⏳ 30 s" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qTm-Lb-002">
+                                        <rect key="frame" x="146" y="124" width="61" height="21"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" verticalCompressionResistancePriority="751" text="Pregunta" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qUe-Lb-001">
                                         <rect key="frame" x="0.0" y="124" width="353" height="26.333333333333343"/>
                                         <fontDescription key="fontDescription" style="UICTFontTextStyleTitle2"/>
@@ -306,6 +340,7 @@
                         <outlet property="rollDiceButton" destination="rOl-Bt-001" id="gAm-Ou-005"/>
                         <outlet property="tableView" destination="tAb-Vw-001" id="gAm-Ou-006"/>
                         <outlet property="timerLabel" destination="tIm-Lb-001" id="gAm-Ou-008"/>
+                        <outlet property="questionTimerLabel" destination="qTm-Lb-002" id="gAm-Ou-009"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-000" collectionClass="NSMutableArray" id="gAm-Oc-000"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-001" collectionClass="NSMutableArray" id="gAm-Oc-001"/>
                         <outletCollection property="cheeseViews" destination="cHe-Vw-002" collectionClass="NSMutableArray" id="gAm-Oc-002"/>

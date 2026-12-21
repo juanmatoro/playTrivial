@@ -15,13 +15,18 @@ class PlayersViewController: UIViewController {
     // Duraciones posibles de la partida en minutos (nil = sin límite)
     static let durationOptions: [Int?] = [nil, 10, 15, 20, 30, 45, 60]
     
+    // Tiempos posibles para responder cada pregunta en segundos (nil = sin límite)
+    static let questionTimeOptions: [Int?] = [nil, 30, 45, 60, 90]
+    
     var savedGame: SavedGame?
     var selectedDuration: Int?
+    var selectedQuestionTime: Int?
     
     @IBOutlet weak var playersCountLabel: UILabel!
     @IBOutlet weak var playersStepper: UIStepper!
     @IBOutlet weak var continueButton: UIButton!
     @IBOutlet weak var durationButton: UIButton!
+    @IBOutlet weak var questionTimeButton: UIButton!
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -31,6 +36,25 @@ class PlayersViewController: UIViewController {
         
         updatePlayersCount()
         configureDurationMenu()
+        configureQuestionTimeMenu()
+    }
+    
+    /// Botón desplegable para elegir el tiempo máximo para responder cada pregunta.
+    func configureQuestionTimeMenu() {
+        let actions = PlayersViewController.questionTimeOptions.map { seconds in
+            UIAction(title: questionTimeTitle(seconds), state: seconds == selectedQuestionTime ? .on : .off) { [weak self] _ in
+                self?.selectedQuestionTime = seconds
+            }
+        }
+        questionTimeButton.menu = UIMenu(children: actions)
+        questionTimeButton.showsMenuAsPrimaryAction = true
+        questionTimeButton.changesSelectionAsPrimaryAction = true
+        questionTimeButton.preferredMenuElementOrder = .fixed
+    }
+    
+    func questionTimeTitle(_ seconds: Int?) -> String {
+        guard let seconds else { return "Sin límite" }
+        return "\(seconds) s"
     }
     
     /// Botón desplegable para elegir la duración máxima de la partida.
@@ -108,6 +132,7 @@ class PlayersViewController: UIViewController {
         let gameViewController = segue.destination as! GameViewController
         if segue.identifier == "goToGame" {
             gameViewController.players = Player.randomPlayers(count: playersCount)
+            gameViewController.questionTimeLimit = selectedQuestionTime
             if let selectedDuration {
                 gameViewController.timeLimit = selectedDuration * 60
                 gameViewController.remainingSeconds = selectedDuration * 60
@@ -117,6 +142,7 @@ class PlayersViewController: UIViewController {
             gameViewController.currentPlayerIndex = savedGame.currentPlayerIndex
             gameViewController.timeLimit = savedGame.timeLimit
             gameViewController.remainingSeconds = savedGame.remainingSeconds
+            gameViewController.questionTimeLimit = savedGame.questionTimeLimit
         }
     }
 }

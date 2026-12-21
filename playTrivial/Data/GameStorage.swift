@@ -14,6 +14,8 @@ struct SavedGame: Codable {
     // Límite de tiempo de la partida y tiempo restante, en segundos (nil = sin límite)
     var timeLimit: Int? = nil
     var remainingSeconds: Int? = nil
+    // Límite de tiempo para responder cada pregunta, en segundos (nil = sin límite)
+    var questionTimeLimit: Int? = nil
     
     var currentPlayer: Player {
         return players[currentPlayerIndex]
