@@ -2,7 +2,7 @@
 //  PlayersViewController.swift
 //  playTrivial
 //
-//  Created by Turno Mananas on 21/12/2026.
+//  Created by Juanma García on 21/12/2026.
 //
 
 import UIKit
