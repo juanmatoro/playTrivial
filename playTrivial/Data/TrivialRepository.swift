@@ -113,11 +113,20 @@ class TrivialRepository {
         return Category.allCases.randomElement()!
     }
     
-    /// Devuelve una pregunta aleatoria de la categoría indicada.
-    static func randomQuestion(of category: Category) -> Question {
-        let categoryQuestions = questions.filter { question in
+    /// Todas las preguntas de una categoría.
+    static func questions(of category: Category) -> [Question] {
+        return questions.filter { question in
             question.category == category
         }
-        return categoryQuestions.randomElement()!
+    }
+    
+    /// Devuelve una pregunta aleatoria de la categoría indicada, evitando las que ya han salido.
+    /// Si ya han salido todas las de la categoría, se elige entre todas.
+    static func randomQuestion(of category: Category, excluding askedQuestions: Set<String> = []) -> Question {
+        let categoryQuestions = questions(of: category)
+        let notAsked = categoryQuestions.filter { question in
+            !askedQuestions.contains(question.text)
+        }
+        return (notAsked.isEmpty ? categoryQuestions : notAsked).randomElement()!
     }
 }

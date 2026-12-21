@@ -150,6 +150,7 @@ class PlayersViewController: UIViewController {
             gameViewController.timeLimit = savedGame.timeLimit
             gameViewController.remainingSeconds = savedGame.remainingSeconds
             gameViewController.questionTimeLimit = savedGame.questionTimeLimit
+            gameViewController.askedQuestions = (savedGame.askedQuestions ?? [:]).mapValues { Set($0) }
         }
     }
 }

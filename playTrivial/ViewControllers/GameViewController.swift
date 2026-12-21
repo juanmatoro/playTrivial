@@ -14,6 +14,9 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     var currentQuestion: Question?
     var selectedAnswer: Int?
     
+    // Preguntas que ya le han salido a cada jugador (por nombre), para no repetírselas
+    var askedQuestions: [String: Set<String>] = [:]
+    
     // Límite de tiempo de la partida en segundos (nil = sin límite)
     var timeLimit: Int?
     var remainingSeconds: Int?
@@ -213,7 +216,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     
     func rollDice() {
         let category = TrivialRepository.randomCategory()
-        currentQuestion = TrivialRepository.randomQuestion(of: category)
+        currentQuestion = nextQuestion(of: category)
         selectedAnswer = nil
         
         showCategory(category)
@@ -227,6 +230,20 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         rollDiceButton.isEnabled = false
         tableView.reloadData()
         syncOnline()
+    }
+    
+    /// Elige una pregunta de la categoría que el jugador actual todavía no haya visto.
+    func nextQuestion(of category: Category) -> Question {
+        var asked = askedQuestions[currentPlayer.name] ?? []
+        // Si ya le han salido todas las de la categoría, empieza de nuevo con ellas
+        let categoryTexts = Set(TrivialRepository.questions(of: category).map { $0.text })
+        if categoryTexts.isSubset(of: asked) {
+            asked.subtract(categoryTexts)
+        }
+        let question = TrivialRepository.randomQuestion(of: category, excluding: asked)
+        asked.insert(question.text)
+        askedQuestions[currentPlayer.name] = asked
+        return question
     }
     
     // MARK: - Tiempo de la partida y de la pregunta
@@ -348,7 +365,8 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
                     currentPlayerIndex: self.currentPlayerIndex,
                     timeLimit: self.timeLimit,
                     remainingSeconds: self.remainingSeconds,
-                    questionTimeLimit: self.questionTimeLimit
+                    questionTimeLimit: self.questionTimeLimit,
+                    askedQuestions: self.askedQuestions.mapValues { Array($0) }
                 ))
                 self.navigationController?.popToRootViewController(animated: true)
             })
