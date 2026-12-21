@@ -12,6 +12,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     var currentQuestion: Question?
     var selectedAnswer: Int?
     var wonCategories: Set<Category> = []
+    var gameStats = GameStats()
     
     @IBOutlet weak var categoryView: UIView!
     @IBOutlet weak var categoryImageView: UIImageView!
@@ -44,6 +45,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     
     func resetGame() {
         wonCategories = []
+        gameStats = GameStats()
         currentQuestion = nil
         selectedAnswer = nil
         
@@ -107,6 +109,8 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         selectedAnswer = index
         tableView.reloadData()
         
+        gameStats.register(category: question.category, correct: question.isCorrect(answer: index))
+        
         let title: String
         let message: String
         if question.isCorrect(answer: index) {
@@ -137,6 +141,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "goToVictory" {
             let victoryViewController = segue.destination as! VictoryViewController
+            victoryViewController.gameStats = gameStats
             victoryViewController.onPlayAgain = { [weak self] in
                 self?.resetGame()
             }

@@ -29,12 +29,14 @@ playTrivial/
 ├── Data/
 │   ├── Category.swift            // Las 6 categorías: nombre, color e icono
 │   ├── Question.swift            // Modelo de pregunta
+│   ├── GameStats.swift           // Datos de la partida: aciertos y fallos por categoría
 │   └── TrivialRepository.swift   // Banco de preguntas y funciones aleatorias
 ├── ViewControllers/
 │   ├── GameViewController.swift     // Pantalla de juego
 │   └── VictoryViewController.swift  // Pantalla de victoria
 ├── ViewCells/
-│   └── AnswerViewCell.swift      // Celda de cada respuesta
+│   ├── AnswerViewCell.swift         // Celda de cada respuesta
+│   └── CategoryStatsViewCell.swift  // Celda con las estadísticas de una categoría
 ├── Utils/
 │   └── UIView+Styles.swift       // Extensión para esquinas, bordes y sombras
 └── Views/
@@ -211,6 +213,50 @@ override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
 
 Al pulsar «Jugar de nuevo», `VictoryViewController` ejecuta `onPlayAgain` y se cierra con `dismiss`.
 
+### Paso 9 · Datos de la partida
+
+Guardamos en una variable las respuestas **acertadas y falladas de cada categoría** durante toda la partida, hasta conseguir los 6 quesitos, y las mostramos en la pantalla de victoria.
+
+**Modelo.** En `GameStats.swift`, `CategoryStats` cuenta los aciertos y fallos de una categoría, y `GameStats` agrupa las seis en un diccionario `[Category: CategoryStats]`:
+
+```swift
+struct GameStats {
+    private(set) var byCategory: [Category: CategoryStats] = [:]
+
+    mutating func register(category: Category, correct: Bool) {
+        var stats = byCategory[category] ?? CategoryStats()
+        if correct {
+            stats.correct += 1
+        } else {
+            stats.wrong += 1
+        }
+        byCategory[category] = stats
+    }
+
+    // stats(for:), totalCorrect, totalWrong, totalAnswered...
+}
+```
+
+**Registro.** `GameViewController` tiene una variable `var gameStats = GameStats()`:
+
+- En `checkAnswer(_:)` registra cada respuesta con `gameStats.register(category:correct:)`. También cuentan los aciertos en categorías cuyo quesito ya se tenía.
+- En `resetGame()` se vacía al empezar una partida nueva.
+- En `prepare(for:sender:)` se pasa a la pantalla de victoria: `victoryViewController.gameStats = gameStats`.
+
+**Pantalla final.** `VictoryViewController` muestra:
+
+- Una línea de resumen con el total de preguntas, aciertos y fallos (por ejemplo, «13 preguntas · 12 acertadas · 1 fallada»). Un pequeño método `plural(_:_:_:)` pone cada palabra en singular o plural según el número.
+- Un `UITableView` con una fila por categoría. Cada fila es una `CategoryStatsViewCell` con el color de la categoría, su nombre y los contadores ✓ (verde) y ✗ (rojo).
+
+```swift
+func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    let cell = tableView.dequeueReusableCell(withIdentifier: "Stats Cell", for: indexPath) as! CategoryStatsViewCell
+    let category = Category.allCases[indexPath.row]
+    cell.configure(with: category, stats: gameStats.stats(for: category))
+    return cell
+}
+```
+
 ---
 
 ## Cómo jugar
@@ -219,8 +265,9 @@ Al pulsar «Jugar de nuevo», `VictoryViewController` ejecuta `onPlayAgain` y se
 2. Toca la respuesta que creas correcta.
 3. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya).
 4. Consigue los **6 quesitos** para ganar la partida.
+5. En la pantalla final verás cuántas preguntas has acertado y fallado en cada categoría.
 
 ## Próximos pasos
 
 - Evitar que se repitan preguntas ya respondidas.
-- Contador de aciertos, fallos y tiradas.
+- Guardar un histórico de partidas.

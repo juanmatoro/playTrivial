@@ -208,31 +208,114 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="24" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-St-001">
-                                <rect key="frame" x="20" y="285" width="353" height="282"/>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-St-001">
+                                <rect key="frame" x="20" y="83" width="353" height="711"/>
                                 <subviews>
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="trophy.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-Im-001">
-                                        <rect key="frame" x="116.66666666666669" y="1" width="120" height="118"/>
+                                        <rect key="frame" x="136.66666666666666" y="0.0" width="80" height="80"/>
                                         <color key="tintColor" systemColor="systemYellowColor"/>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="120" id="vIc-Cw-001"/>
-                                            <constraint firstAttribute="height" constant="120" id="vIc-Ch-001"/>
+                                            <constraint firstAttribute="width" constant="80" id="vIc-Cw-001"/>
+                                            <constraint firstAttribute="height" constant="80" id="vIc-Ch-001"/>
                                         </constraints>
                                     </imageView>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="¡Has ganado!" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-Lb-001">
-                                        <rect key="frame" x="96" y="144" width="161" height="41"/>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="¡Has ganado!" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-Lb-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="200" height="24"/>
                                         <fontDescription key="fontDescription" style="UICTFontTextStyleTitle0"/>
                                         <nil key="textColor"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Has conseguido todos los quesitos" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-Lb-002">
-                                        <rect key="frame" x="47" y="209" width="259" height="23"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="200" height="24"/>
                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                         <color key="textColor" systemColor="secondaryLabelColor"/>
                                         <nil key="highlightedColor"/>
                                     </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Resumen" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-Lb-003">
+                                        <rect key="frame" x="0.0" y="0.0" width="200" height="24"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <nil key="textColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="none" allowsSelection="NO" rowHeight="-1" estimatedRowHeight="56" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-Tb-001">
+                                        <rect key="frame" x="0.0" y="200" width="353" height="449"/>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                        <prototypes>
+                                            <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" reuseIdentifier="Stats Cell" id="sTa-Ce-001" customClass="CategoryStatsViewCell" customModule="playTrivial" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="50" width="353" height="56"/>
+                                                <autoresizingMask key="autoresizingMask"/>
+                                                <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="sTa-Ce-001" id="sTa-Cv-001">
+                                                    <rect key="frame" x="0.0" y="0.0" width="353" height="56"/>
+                                                    <autoresizingMask key="autoresizingMask"/>
+                                                    <subviews>
+                                                        <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="sTa-Vw-001">
+                                                            <rect key="frame" x="0.0" y="4" width="353" height="48"/>
+                                                            <subviews>
+                                                                <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="sTa-St-001">
+                                                                    <rect key="frame" x="16" y="14" width="321" height="20"/>
+                                                                    <subviews>
+                                                                        <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="sTa-Cl-001">
+                                                                            <rect key="frame" x="0.0" y="2" width="16" height="16"/>
+                                                                            <constraints>
+                                                                                <constraint firstAttribute="width" constant="16" id="sTa-Cw-001"/>
+                                                                                <constraint firstAttribute="height" constant="16" id="sTa-Ch-001"/>
+                                                                            </constraints>
+                                                                        </view>
+                                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="250" verticalHuggingPriority="251" horizontalCompressionResistancePriority="750" text="Categoría" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="sTa-Lb-001">
+                                                                    <rect key="frame" x="0.0" y="0.0" width="60" height="20"/>
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                                    <nil key="textColor"/>
+                                                                    <nil key="highlightedColor"/>
+                                                                </label>
+                                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="✓ 0" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="sTa-Lb-002">
+                                                                    <rect key="frame" x="0.0" y="0.0" width="60" height="20"/>
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                    <color key="textColor" systemColor="systemGreenColor"/>
+                                                                    <nil key="highlightedColor"/>
+                                                                    <constraints>
+                                                                        <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="44" id="sTa-Lw-002"/>
+                                                                    </constraints>
+                                                                </label>
+                                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="✗ 0" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="sTa-Lb-003">
+                                                                    <rect key="frame" x="0.0" y="0.0" width="60" height="20"/>
+                                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                                    <color key="textColor" systemColor="systemRedColor"/>
+                                                                    <nil key="highlightedColor"/>
+                                                                    <constraints>
+                                                                        <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="44" id="sTa-Lw-003"/>
+                                                                    </constraints>
+                                                                </label>
+                                                                    </subviews>
+                                                                </stackView>
+                                                            </subviews>
+                                                            <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                                            <constraints>
+                                                                <constraint firstItem="sTa-St-001" firstAttribute="top" secondItem="sTa-Vw-001" secondAttribute="top" constant="14" id="sTa-Cn-001"/>
+                                                                <constraint firstAttribute="bottom" secondItem="sTa-St-001" secondAttribute="bottom" constant="14" id="sTa-Cn-002"/>
+                                                                <constraint firstItem="sTa-St-001" firstAttribute="leading" secondItem="sTa-Vw-001" secondAttribute="leading" constant="16" id="sTa-Cn-003"/>
+                                                                <constraint firstAttribute="trailing" secondItem="sTa-St-001" secondAttribute="trailing" constant="16" id="sTa-Cn-004"/>
+                                                            </constraints>
+                                                        </view>
+                                                    </subviews>
+                                                    <constraints>
+                                                        <constraint firstItem="sTa-Vw-001" firstAttribute="top" secondItem="sTa-Cv-001" secondAttribute="top" constant="4" id="sTa-Cn-005"/>
+                                                        <constraint firstAttribute="bottom" secondItem="sTa-Vw-001" secondAttribute="bottom" constant="4" id="sTa-Cn-006"/>
+                                                        <constraint firstItem="sTa-Vw-001" firstAttribute="leading" secondItem="sTa-Cv-001" secondAttribute="leading" id="sTa-Cn-007"/>
+                                                        <constraint firstAttribute="trailing" secondItem="sTa-Vw-001" secondAttribute="trailing" id="sTa-Cn-008"/>
+                                                    </constraints>
+                                                </tableViewCellContentView>
+                                                <connections>
+                                                    <outlet property="cardView" destination="sTa-Vw-001" id="sTa-Ou-001"/>
+                                                    <outlet property="colorView" destination="sTa-Cl-001" id="sTa-Ou-002"/>
+                                                    <outlet property="categoryLabel" destination="sTa-Lb-001" id="sTa-Ou-003"/>
+                                                    <outlet property="correctLabel" destination="sTa-Lb-002" id="sTa-Ou-004"/>
+                                                    <outlet property="wrongLabel" destination="sTa-Lb-003" id="sTa-Ou-005"/>
+                                                </connections>
+                                            </tableViewCell>
+                                        </prototypes>
+                                    </tableView>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="vIc-Bt-001">
-                                        <rect key="frame" x="0.0" y="232" width="353" height="50"/>
+                                        <rect key="frame" x="0.0" y="661" width="353" height="50"/>
                                         <constraints>
                                             <constraint firstAttribute="height" constant="50" id="vIc-Ch-002"/>
                                         </constraints>
@@ -246,6 +329,7 @@
                                     </button>
                                 </subviews>
                                 <constraints>
+                                    <constraint firstItem="vIc-Tb-001" firstAttribute="width" secondItem="vIc-St-001" secondAttribute="width" id="vIc-Cn-006"/>
                                     <constraint firstItem="vIc-Bt-001" firstAttribute="width" secondItem="vIc-St-001" secondAttribute="width" id="vIc-Cn-005"/>
                                 </constraints>
                             </stackView>
@@ -253,11 +337,16 @@
                         <viewLayoutGuide key="safeArea" id="vIc-Sa-001"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <constraints>
-                            <constraint firstItem="vIc-St-001" firstAttribute="centerY" secondItem="vIc-Vw-001" secondAttribute="centerY" id="vIc-Cn-001"/>
+                            <constraint firstItem="vIc-St-001" firstAttribute="top" secondItem="vIc-Sa-001" secondAttribute="top" constant="24" id="vIc-Cn-001"/>
                             <constraint firstItem="vIc-St-001" firstAttribute="leading" secondItem="vIc-Sa-001" secondAttribute="leading" constant="20" id="vIc-Cn-002"/>
                             <constraint firstItem="vIc-Sa-001" firstAttribute="trailing" secondItem="vIc-St-001" secondAttribute="trailing" constant="20" id="vIc-Cn-003"/>
+                            <constraint firstItem="vIc-Sa-001" firstAttribute="bottom" secondItem="vIc-St-001" secondAttribute="bottom" constant="16" id="vIc-Cn-004"/>
                         </constraints>
                     </view>
+                    <connections>
+                        <outlet property="summaryLabel" destination="vIc-Lb-003" id="vIc-Ou-001"/>
+                        <outlet property="tableView" destination="vIc-Tb-001" id="vIc-Ou-002"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="vIc-Fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
@@ -294,6 +383,12 @@
         </systemColor>
         <systemColor name="systemYellowColor">
             <color red="1" green="0.80000000000000004" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemGreenColor">
+            <color red="0.20392156859999999" green="0.78039215689999997" blue="0.34901960780000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemRedColor">
+            <color red="1" green="0.23137254900000001" blue="0.18823529410000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>
