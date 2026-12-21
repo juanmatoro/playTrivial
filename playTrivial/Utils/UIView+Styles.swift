@@ -2,7 +2,7 @@
 //  UIView+Styles.swift
 //  playTrivial
 //
-//  Created by IgniteCoders on 29/04/24.
+//  Created by Turno Mananas on 21/12/2026.
 //
 
 import Foundation
