@@ -116,7 +116,7 @@ En `Main.storyboard`:
 1. Un **Navigation Controller** como controlador inicial, con el `GameViewController` como raíz (título «Trivial»).
 2. Un **UIStackView vertical** anclado al *safe area*, que contiene de arriba abajo:
    - **Indicador de quesitos**: un stack horizontal con 6 `UIView` de 40×40. Cada vista tiene un `tag` de 0 a 5 que coincide con el `rawValue` de su `Category`.
-   - **Vista de categoría**: un `UIView` con un icono y un `UILabel` que muestra la categoría que ha salido en el dado.
+   - **Vista de categoría**: una etiqueta compacta en forma de cápsula (`cornerConfiguration = .capsule()`) con un icono y un `UILabel`. Muestra la categoría que ha salido en el dado: en gris con «Sin categoría» antes de tirar, y rellena del color de la categoría después. Su forma y tamaño la diferencian del botón de tirar el dado, para que no parezca pulsable.
    - **Label de la pregunta** (`numberOfLines = 0` para que ocupe varias líneas).
    - **UITableView** de respuestas, con una celda prototipo `Answer Cell` de clase `AnswerViewCell`.
    - **Botón «Tirar dado»** con estilo *filled* e icono `dice.fill`.

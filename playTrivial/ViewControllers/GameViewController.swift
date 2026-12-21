@@ -29,7 +29,8 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         tableView.dataSource = self
         tableView.delegate = self
         
-        categoryView.roundCorners(radius: 16)
+        // Forma de cápsula (etiqueta) para diferenciarla del botón de tirar el dado
+        categoryView.cornerConfiguration = .capsule()
         
         resetGame()
     }
@@ -46,14 +47,30 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         currentQuestion = nil
         selectedAnswer = nil
         
-        categoryView.backgroundColor = .systemGray
-        categoryImageView.image = UIImage(systemName: "dice.fill")
-        categoryLabel.text = "Tira el dado"
-        questionLabel.text = "Pulsa el botón para obtener una categoría y una pregunta"
+        showCategory(nil)
+        questionLabel.text = "Pulsa «Tirar dado» para obtener una categoría y una pregunta"
         rollDiceButton.isEnabled = true
         
         tableView.reloadData()
         updateCheeses()
+    }
+    
+    /// Muestra la categoría actual como una etiqueta informativa (no pulsable).
+    /// Sin categoría se ve como una etiqueta gris; con categoría se rellena con su color.
+    func showCategory(_ category: Category?) {
+        if let category {
+            categoryView.backgroundColor = category.color
+            categoryImageView.image = UIImage(systemName: category.icon)
+            categoryImageView.tintColor = .white
+            categoryLabel.text = category.name
+            categoryLabel.textColor = .white
+        } else {
+            categoryView.backgroundColor = .tertiarySystemFill
+            categoryImageView.image = UIImage(systemName: "questionmark.circle")
+            categoryImageView.tintColor = .secondaryLabel
+            categoryLabel.text = "Sin categoría"
+            categoryLabel.textColor = .secondaryLabel
+        }
     }
     
     func updateCheeses() {
@@ -76,9 +93,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         currentQuestion = TrivialRepository.randomQuestion(of: category)
         selectedAnswer = nil
         
-        categoryView.backgroundColor = category.color
-        categoryImageView.image = UIImage(systemName: category.icon)
-        categoryLabel.text = category.name
+        showCategory(category)
         questionLabel.text = currentQuestion?.text
         
         // No se puede volver a tirar hasta responder la pregunta

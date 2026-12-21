@@ -16,7 +16,7 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="mAi-St-001">
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="mAi-St-001">
                                 <rect key="frame" x="20" y="119" width="353" height="683"/>
                                 <subviews>
                                     <stackView opaque="NO" contentMode="scaleToFill" distribution="equalSpacing" translatesAutoresizingMaskIntoConstraints="NO" id="cHe-St-001">
@@ -76,25 +76,26 @@
                                                         <rect key="frame" x="0.0" y="1" width="24" height="22"/>
                                                         <color key="tintColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                         <constraints>
-                                                            <constraint firstAttribute="width" constant="24" id="cAt-Cw-001"/>
-                                                            <constraint firstAttribute="height" constant="24" id="cAt-Ch-001"/>
+                                                            <constraint firstAttribute="width" constant="18" id="cAt-Cw-001"/>
+                                                            <constraint firstAttribute="height" constant="18" id="cAt-Ch-001"/>
                                                         </constraints>
                                                     </imageView>
-                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Tira el dado" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="cAt-Lb-001">
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Sin categoría" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="cAt-Lb-001">
                                                         <rect key="frame" x="32" y="0.0" width="81" height="24"/>
-                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubheadline"/>
                                                         <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                         <nil key="highlightedColor"/>
                                                     </label>
                                                 </subviews>
                                             </stackView>
                                         </subviews>
-                                        <color key="backgroundColor" systemColor="systemGrayColor"/>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <constraints>
                                             <constraint firstItem="cAt-St-001" firstAttribute="centerX" secondItem="cAt-Vw-001" secondAttribute="centerX" id="cAt-Cn-001"/>
-                                            <constraint firstItem="cAt-St-001" firstAttribute="top" secondItem="cAt-Vw-001" secondAttribute="top" constant="14" id="cAt-Cn-002"/>
-                                            <constraint firstAttribute="bottom" secondItem="cAt-St-001" secondAttribute="bottom" constant="14" id="cAt-Cn-003"/>
-                                            <constraint firstItem="cAt-St-001" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="cAt-Vw-001" secondAttribute="leading" constant="16" id="cAt-Cn-004"/>
+                                            <constraint firstItem="cAt-St-001" firstAttribute="top" secondItem="cAt-Vw-001" secondAttribute="top" constant="8" id="cAt-Cn-002"/>
+                                            <constraint firstAttribute="bottom" secondItem="cAt-St-001" secondAttribute="bottom" constant="8" id="cAt-Cn-003"/>
+                                            <constraint firstItem="cAt-St-001" firstAttribute="leading" secondItem="cAt-Vw-001" secondAttribute="leading" constant="16" id="cAt-Cn-004"/>
+                                            <constraint firstAttribute="trailing" secondItem="cAt-St-001" secondAttribute="trailing" constant="16" id="cAt-Cn-006"/>
                                         </constraints>
                                     </view>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" verticalCompressionResistancePriority="751" text="Pregunta" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qUe-Lb-001">
@@ -161,6 +162,12 @@
                                         </connections>
                                     </button>
                                 </subviews>
+                                <constraints>
+                                    <constraint firstItem="cHe-St-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-001"/>
+                                    <constraint firstItem="qUe-Lb-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-002"/>
+                                    <constraint firstItem="tAb-Vw-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-003"/>
+                                    <constraint firstItem="rOl-Bt-001" firstAttribute="width" secondItem="mAi-St-001" secondAttribute="width" id="mAi-Cw-004"/>
+                                </constraints>
                             </stackView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="gAm-Sa-001"/>
@@ -284,9 +291,6 @@
         </systemColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-        </systemColor>
-        <systemColor name="systemGrayColor">
-            <color red="0.5568627451" green="0.5568627451" blue="0.57647058819999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemYellowColor">
             <color red="1" green="0.80000000000000004" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
