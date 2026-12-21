@@ -252,7 +252,13 @@
                             <constraint firstItem="gAm-Sa-001" firstAttribute="bottom" secondItem="mAi-St-001" secondAttribute="bottom" constant="16" id="mAi-Cn-004"/>
                         </constraints>
                     </view>
-                    <navigationItem key="navigationItem" title="Trivial" id="gAm-Ni-001"/>
+                    <navigationItem key="navigationItem" title="Trivial" hidesBackButton="YES" id="gAm-Ni-001">
+                        <barButtonItem key="leftBarButtonItem" title="Salir" id="gAm-Bb-001">
+                            <connections>
+                                <action selector="exitClicked:" destination="gAm-Vc-001" id="gAm-Ac-002"/>
+                            </connections>
+                        </barButtonItem>
+                    </navigationItem>
                     <connections>
                         <segue destination="vIc-Vc-001" kind="presentation" identifier="goToVictory" modalPresentationStyle="fullScreen" id="gAm-Sg-001"/>
                         <outlet property="categoryImageView" destination="cAt-Im-001" id="gAm-Ou-001"/>

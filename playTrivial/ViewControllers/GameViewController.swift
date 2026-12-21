@@ -128,6 +128,20 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         tableView.reloadData()
     }
     
+    /// Pide confirmación y vuelve a la pantalla de selección de jugadores sin guardar la partida.
+    @IBAction func exitClicked(_ sender: Any) {
+        let alert = UIAlertController(
+            title: "¿Salir de la partida?",
+            message: "Se perderá el progreso de la partida.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Seguir jugando", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Salir", style: .destructive) { _ in
+            self.navigationController?.popToRootViewController(animated: true)
+        })
+        present(alert, animated: true)
+    }
+    
     func checkAnswer(_ index: Int) {
         guard let question = currentQuestion, selectedAnswer == nil else { return }
         
