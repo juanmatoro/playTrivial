@@ -26,7 +26,7 @@ class OnlineSession {
     // Jugadores en la sala de espera, el anfitrión primero
     private(set) var lobbyPlayers: [String] = []
     // Cuando empieza la partida ya no se admiten jugadores nuevos
-    var isGameStarted = false
+    private(set) var isGameStarted = false
 
     // Avisos para la pantalla que esté usando la sesión
     var onLobbyChanged: (() -> Void)?
@@ -56,6 +56,8 @@ class OnlineSession {
         return String(format: "%04d", Int.random(in: 0...9999))
     }
 
+    private static let hostLostMessage = "Se ha perdido la conexión con el anfitrión: ha cerrado la partida o ha salido de la app."
+
     var serviceName: String {
         return "Trivial-\(code)"
     }
@@ -78,12 +80,20 @@ class OnlineSession {
         listener.stateUpdateHandler = { [weak self] state in
             MainActor.assumeIsolated {
                 if case .failed(let error) = state {
-                    self?.lost("No se ha podido crear la partida: \(error.localizedDescription)")
+                    self?.lost("Se ha cortado la partida en la red Wi‑Fi. Comprueba la conexión y no bloquees la pantalla ni salgas de la app mientras esperas a los jugadores.")
                 }
             }
         }
         listener.start(queue: .main)
         self.listener = listener
+    }
+
+    /// Empieza la partida y deja de anunciarla: ya no puede entrar nadie más.
+    /// Así, si iOS corta el anuncio (por ejemplo, al bloquearse la pantalla), la partida sigue.
+    func startGame() {
+        isGameStarted = true
+        listener?.cancel()
+        listener = nil
     }
 
     private func accept(_ connection: NWConnection) {
@@ -188,7 +198,7 @@ class OnlineSession {
                 case .ready:
                     self?.send(NetworkMessage(type: .hello))
                 case .failed:
-                    self?.lost("Se ha perdido la conexión con la partida.")
+                    self?.lost(OnlineSession.hostLostMessage)
                 default:
                     break
                 }
@@ -198,7 +208,7 @@ class OnlineSession {
         receive(on: connection, onMessage: { [weak self] message in
             self?.handleFromHost(message)
         }, onClose: { [weak self] in
-            self?.lost("El anfitrión ha cerrado la partida.")
+            self?.lost(OnlineSession.hostLostMessage)
         })
     }
 

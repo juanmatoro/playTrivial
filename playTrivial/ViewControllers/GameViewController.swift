@@ -100,12 +100,17 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         startTimer()
+        // En red, si la pantalla se bloquea mientras juega otro, iOS suspende la app y corta la conexión
+        if isOnline {
+            UIApplication.shared.isIdleTimerDisabled = true
+        }
     }
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         // Los relojes se paran al salir de la pantalla (guardar, salir o pantalla final)
         stopTimer()
+        UIApplication.shared.isIdleTimerDisabled = false
     }
     
     override func viewDidLayoutSubviews() {

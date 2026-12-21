@@ -529,7 +529,7 @@ Además:
   - el anfitrión lo añade a `disconnectedPlayers`;
   - `nextTurn()` salta sus turnos;
   - si era su turno, se pasa al siguiente.
-- **El anfitrión se va:** a los invitados se les cierra la conexión y ven la alerta «El anfitrión ha cerrado la partida.» con el botón «Volver al inicio».
+- **El anfitrión se va:** a los invitados se les cierra la conexión y ven la alerta «Se ha perdido la conexión con el anfitrión: ha cerrado la partida o ha salido de la app.» con el botón «Volver al inicio».
 - **Salir:** en red, el botón «Salir» solo ofrece salir o seguir jugando. **Las partidas en red no se guardan.**
 - **Fin de partida:** `endGame()` marca `isFinished`, envía el último estado y abre la pantalla final. Los invitados la abren al recibir `isFinished = true`. En red, el botón «Jugar de nuevo» pasa a ser **«Volver al inicio»**.
 

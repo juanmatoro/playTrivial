@@ -515,7 +515,10 @@ Varios dispositivos conectados a la **misma red Wi‑Fi** pueden jugar la misma 
   - Tras responder, el resultado aparece en todos los dispositivos sin alertas, y el jugador pulsa «Continuar».
 - **Desconexiones:**
   - Si un invitado se va, se saltan sus turnos.
-  - Si se va el anfitrión, los demás reciben «El anfitrión ha cerrado la partida.».
+  - Si se va el anfitrión, los demás reciben «Se ha perdido la conexión con el anfitrión: ha cerrado la partida o ha salido de la app.»
+- **Pantalla y segundo plano:**
+  - Durante la partida en red la pantalla no se apaga sola (`isIdleTimerDisabled`). Si iOS suspende la app, por ejemplo al bloquear la pantalla o cambiar de app, se cortan sus conexiones.
+  - Al empezar la partida, el anfitrión deja de anunciarla (`startGame()` cancela el `NWListener`). Ya no puede entrar nadie más, y así un fallo del anuncio (como `DefunctConnection` al volver de segundo plano) no termina la partida. Las conexiones con los jugadores siguen abiertas.
 - Las partidas en red **no se guardan**. Al terminar, el botón de la pantalla final vuelve al inicio.
 
 ### Probar el multijugador en red

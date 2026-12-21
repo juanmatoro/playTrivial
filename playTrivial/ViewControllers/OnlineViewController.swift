@@ -91,7 +91,7 @@ class OnlineViewController: UIViewController {
     
     @IBAction func startClicked(_ sender: Any) {
         guard let session, session.isHost, session.lobbyPlayers.count >= 2 else { return }
-        session.isGameStarted = true
+        session.startGame()
         performSegue(withIdentifier: "goToOnlineGame", sender: nil)
     }
     
