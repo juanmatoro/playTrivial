@@ -1,6 +1,6 @@
 # Tutorial: multijugador por Wi‑Fi en playTrivial
 
-En este tutorial se explica, paso a paso, cómo hemos añadido a playTrivial el modo **multijugador en red local**. Con él, varios dispositivos conectados a la misma Wi‑Fi juegan la misma partida, cada jugador en su móvil. Uno crea la partida y los demás se unen con un **código de 4 cifras**. No hace falta servidor, cuenta ni conexión a internet.
+En este tutorial se explica, paso a paso, cómo hemos añadido a playTrivial el modo **multijugador en red local**. Con él, varios dispositivos conectados a la misma Wi‑Fi juegan la misma partida, cada jugador en su móvil. Uno crea la partida y los demás se unen con un **código de 6 cifras** (al principio eran 4). No hace falta servidor, cuenta ni conexión a internet.
 
 > Requisitos: Xcode 27, iOS 27.2, UIKit con Storyboards. Se parte del juego para un solo dispositivo ya terminado (pasos 1–14 del [README](../README.md)).
 
@@ -219,7 +219,7 @@ func startHosting() throws {
 }
 ```
 
-`serviceName` es `"Trivial-\(code)"`, y el código es un número aleatorio de 4 cifras: `String(format: "%04d", Int.random(in: 0...9999))`.
+`serviceName` es `"Trivial-\(code)"`, y el código es un número aleatorio de 6 cifras: `String(format: "%06d", Int.random(in: 0...999_999))`.
 
 > **Sobre la concurrencia:** el proyecto tiene `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`. Los *handlers* de Network son `@Sendable`, pero como arrancamos todo con `queue: .main` sabemos que se ejecutan en el hilo principal. Por eso los envolvemos en `MainActor.assumeIsolated { ... }` para poder tocar las propiedades de la clase.
 
@@ -357,7 +357,7 @@ En el storyboard añadimos:
 }
 ```
 
-Para unirse se valida que el código tenga 4 cifras y se empieza a buscar. Con una tarea asíncrona damos **15 segundos** de margen; si en ese tiempo no se ha recibido el `welcome`, avisamos:
+Para unirse se valida que el código tenga 6 cifras y se empieza a buscar. Con una tarea asíncrona damos **15 segundos** de margen; si en ese tiempo no se ha recibido el `welcome`, avisamos:
 
 ```swift
 Task { [weak self] in

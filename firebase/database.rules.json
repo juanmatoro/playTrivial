@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || data.child('hostUid').val() === auth.uid)",
+        ".validate": "$code.matches(/^[0-9]{6}$/)",
+        "hostUid": { ".validate": "newData.isString()" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "broadcast": { ".validate": "newData.isString() && newData.val().length < 100000" },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && ((!data.exists() && root.child('rooms').child($code).child('hostUid').exists()) || !newData.exists())",
+            "joinedAt": { ".validate": "newData.isNumber()" },
+            "name": { ".validate": "newData.isString() && newData.val().length < 100" },
+            "reason": { ".validate": "newData.isString() && newData.val().length < 500" },
+            "$other": { ".validate": false }
+          }
+        },
+        "inbox": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid && root.child('rooms').child($code).child('members').child(auth.uid).child('name').exists()",
+            ".validate": "newData.hasChildren(['from', 'message'])",
+            "from": { ".validate": "newData.isString()" },
+            "message": { ".validate": "newData.isString() && newData.val().length < 2000" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

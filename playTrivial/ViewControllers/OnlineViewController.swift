@@ -7,16 +7,17 @@
 
 import UIKit
 
-/// Sala de espera de la partida en red: crear una partida o unirse con un código.
+/// Sala de espera de la partida en red (misma Wi‑Fi o por internet): crear una partida o unirse con un código.
 class OnlineViewController: UIViewController {
     
     // Ajustes elegidos en "Nueva partida" (se aplican si este dispositivo es el anfitrión)
     var timeLimit: Int?
     var questionTimeLimit: Int?
     
-    var session: OnlineSession?
+    var session: GameSession?
     var firstSnapshot: GameSnapshot?
     
+    @IBOutlet weak var modeControl: UISegmentedControl!
     @IBOutlet weak var createButton: UIButton!
     @IBOutlet weak var codeTextField: UITextField!
     @IBOutlet weak var joinButton: UIButton!
@@ -45,14 +46,34 @@ class OnlineViewController: UIViewController {
         createButton.isEnabled = true
         joinButton.isEnabled = true
         codeTextField.isEnabled = true
+        modeControl.isEnabled = true
         codeLabel.isHidden = true
         startButton.isHidden = true
-        statusLabel.text = "Todos los dispositivos deben estar conectados a la misma red Wi‑Fi."
+        statusLabel.text = isInternet
+            ? "Cada jugador puede estar en una red distinta: solo hace falta conexión a internet."
+            : "Todos los dispositivos deben estar conectados a la misma red Wi‑Fi."
+    }
+    
+    var isInternet: Bool {
+        return modeControl.selectedSegmentIndex == 1
     }
     
     // MARK: - Actions
     
+    @IBAction func modeChanged(_ sender: Any) {
+        resetLobby()
+    }
+    
     @IBAction func createClicked(_ sender: Any) {
+        if isInternet {
+            // El código llega cuando se ha creado la sala (ver updateLobby)
+            let session = InternetSession(isHost: true)
+            configure(session)
+            session.startHosting()
+            statusLabel.text = "Creando la partida…"
+            failIfNotInLobby(session, message: "No se ha podido crear la partida. Comprueba la conexión a internet.")
+            return
+        }
         let session = OnlineSession(isHost: true, code: OnlineSession.randomCode())
         configure(session)
         do {
@@ -61,31 +82,37 @@ class OnlineViewController: UIViewController {
             showError("No se ha podido crear la partida: \(error.localizedDescription)")
             return
         }
-        codeLabel.text = session.code
-        codeLabel.isHidden = false
-        startButton.isHidden = false
         updateLobby()
     }
     
     @IBAction func joinClicked(_ sender: Any) {
         let code = (codeTextField.text ?? "").trimmingCharacters(in: .whitespaces)
-        guard code.count == 4, code.allSatisfy(\.isNumber) else {
-            showError("Escribe el código de 4 cifras que aparece en el dispositivo que ha creado la partida.")
+        guard code.count == 6, code.allSatisfy(\.isNumber) else {
+            showError("Escribe el código de 6 cifras que aparece en el dispositivo que ha creado la partida.")
             return
         }
         view.endEditing(true)
         
-        let session = OnlineSession(isHost: false, code: code)
-        configure(session)
-        session.startJoining()
+        if isInternet {
+            let session = InternetSession(isHost: false, code: code)
+            configure(session)
+            session.startJoining()
+            failIfNotInLobby(session, message: "No se ha podido entrar en la partida. Comprueba el código y la conexión a internet.")
+        } else {
+            let session = OnlineSession(isHost: false, code: code)
+            configure(session)
+            session.startJoining()
+            failIfNotInLobby(session, message: "No se encuentra la partida. Comprueba el código y que estáis en la misma red Wi‑Fi.")
+        }
         statusLabel.text = "Buscando la partida \(code)…"
-        
-        // Si en 15 segundos no aparece la partida, avisamos
+    }
+    
+    /// Si en 15 segundos no se ha entrado en la sala (sin red, código equivocado...), avisamos.
+    func failIfNotInLobby(_ session: GameSession, message: String) {
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(15))
             guard let self, self.session === session, session.localPlayerName == nil else { return }
-            session.disconnect()
-            self.showError("No se encuentra la partida. Comprueba el código y que estáis en la misma red Wi‑Fi.")
+            self.showError(message)
         }
     }
     
@@ -97,8 +124,9 @@ class OnlineViewController: UIViewController {
     
     // MARK: - Sesión
     
-    func configure(_ session: OnlineSession) {
+    func configure(_ session: GameSession) {
         self.session = session
+        modeControl.isEnabled = false
         createButton.isEnabled = false
         joinButton.isEnabled = false
         codeTextField.isEnabled = false
@@ -126,6 +154,9 @@ class OnlineViewController: UIViewController {
         }
         var text = "Jugadores (\(names.count)/\(OnlineSession.maxPlayers)):\n" + names.joined(separator: "\n")
         if session.isHost {
+            codeLabel.text = session.code
+            codeLabel.isHidden = false
+            startButton.isHidden = false
             text += "\n\nComparte el código con los demás jugadores."
             startButton.isEnabled = session.lobbyPlayers.count >= 2
         } else {

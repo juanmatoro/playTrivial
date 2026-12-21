@@ -32,7 +32,7 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
     }
     
     // Partida en red (nil = todos juegan en este dispositivo)
-    var online: OnlineSession?
+    var online: GameSession?
     var disconnectedPlayers: Set<String> = []
     var resultMessage: String?
     var lastAnswerWasCorrect = false

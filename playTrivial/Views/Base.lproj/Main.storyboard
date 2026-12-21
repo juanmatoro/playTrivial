@@ -182,6 +182,16 @@
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="20" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-St-001">
                                 <rect key="frame" x="20" y="127" width="353" height="400"/>
                                 <subviews>
+                                    <segmentedControl opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="top" segmentControlStyle="plain" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Mc-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="260" height="32"/>
+                                        <segments>
+                                            <segment title="En esta Wi‑Fi"/>
+                                            <segment title="Por internet"/>
+                                        </segments>
+                                        <connections>
+                                            <action selector="modeChanged:" destination="oNl-Vc-001" eventType="valueChanged" id="oNl-Ac-004"/>
+                                        </connections>
+                                    </segmentedControl>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="oNl-Bt-001">
                                         <rect key="frame" x="0.0" y="0.0" width="353" height="50"/>
                                         <constraints>
@@ -267,6 +277,7 @@
                     </view>
                     <navigationItem key="navigationItem" title="Jugar en red" id="oNl-Ni-001"/>
                     <connections>
+                        <outlet property="modeControl" destination="oNl-Mc-001" id="oNl-Ot-010"/>
                         <outlet property="createButton" destination="oNl-Bt-001" id="oNl-Ou-001"/>
                         <outlet property="codeTextField" destination="oNl-Tf-001" id="oNl-Ou-002"/>
                         <outlet property="joinButton" destination="oNl-Bt-002" id="oNl-Ou-003"/>

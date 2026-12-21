@@ -484,7 +484,7 @@ func checkAnswer(_ index: Int?) {
 
 > 📘 Hay un tutorial detallado en [docs/TUTORIAL_MULTIJUGADOR_WIFI.md](docs/TUTORIAL_MULTIJUGADOR_WIFI.md).
 
-Varios dispositivos conectados a la **misma red Wi‑Fi** pueden jugar la misma partida, cada jugador en su móvil. Uno crea la partida y los demás se unen con un **código de 4 cifras**. No hace falta servidor ni cuenta.
+Varios dispositivos conectados a la **misma red Wi‑Fi** pueden jugar la misma partida, cada jugador en su móvil. Uno crea la partida y los demás se unen con un **código de 6 cifras** (eran 4 hasta el paso 18). No hace falta servidor ni cuenta.
 
 **Tecnología.** Usamos el framework **Network** de Apple (`NWListener`, `NWBrowser` y `NWConnection`) con Bonjour. No usamos Multipeer Connectivity porque está obsoleto desde Xcode 27.
 
@@ -597,6 +597,26 @@ El JSON ocupa 389 KB (unos 113 KB comprimido dentro de la app). La app de Androi
 
 **Licencia.** Las preguntas de Open Trivia DB tienen licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): se pueden usar, también comercialmente, citando la fuente, y las traducciones se comparten con la misma licencia. Por eso la pantalla de inicio muestra «Incluye preguntas de Open Trivia DB (opentdb.com), con licencia CC BY-SA 4.0».
 
+### Paso 18 · Partidas por internet con Firebase
+
+Para jugar sin compartir Wi‑Fi, la sala de espera tiene un selector **En esta Wi‑Fi / Por internet**. Por internet, los mensajes son los mismos (`NetworkMessage`, en JSON) y el anfitrión sigue llevando la partida; solo cambia el canal: en vez de una conexión TCP directa, pasan por **Firebase Realtime Database** (plan gratuito Spark). No hay servidor propio.
+
+- `GameSession`: protocolo con lo que usan las pantallas. Lo cumplen `OnlineSession` (Wi‑Fi) e `InternetSession` (internet).
+- Cada dispositivo entra con un **usuario anónimo** de Firebase Auth (se borran solos a los 30 días).
+- Esquema, igual en iOS y Android:
+
+| Ruta | Quién escribe | Para qué |
+|---|---|---|
+| `rooms/<código>/hostUid` | anfitrión | crea la sala; si el código ya existe, las reglas lo rechazan y se prueba otro |
+| `rooms/<código>/broadcast` | anfitrión | último `lobby` o `snapshot` en JSON (cada uno sustituye al anterior) |
+| `rooms/<código>/members/<uid>` | invitado (`joinedAt`) y anfitrión (`name` o `reason`) | entrar en la sala y saber el nombre asignado o por qué no puede entrar |
+| `rooms/<código>/inbox/<id>` | invitado | sus acciones (`rollDice`, `answer`, `continueTurn`); el anfitrión las borra al leerlas |
+
+- Con `onDisconnect`, si el anfitrión pierde la conexión Firebase borra la sala y los demás reciben el aviso; si se va un invitado, se borra su entrada.
+- Los códigos pasan de 4 a **6 cifras** en los dos modos: por internet, 10.000 códigos eran pocos.
+- **Seguridad.** Las reglas (`firebase/database.rules.json`, publicadas en la consola) exigen usuario, no dejan listar salas, solo el anfitrión cambia su sala, cada invitado solo crea o borra su entrada y solo escribe en el buzón si el anfitrión lo ha aceptado. `GoogleService-Info.plist` va en el repo: su clave de API identifica el proyecto, no es un secreto; lo que protege los datos son las reglas.
+- El SDK se añade con Swift Package Manager (`firebase-ios-sdk`: FirebaseCore, FirebaseAuth y FirebaseDatabase) y se arranca con `FirebaseApp.configure()` en `AppDelegate`.
+
 ---
 
 ## Cómo jugar
@@ -607,7 +627,7 @@ El JSON ocupa 389 KB (unos 113 KB comprimido dentro de la app). La app de Androi
 4. Si aciertas, ganas el quesito de esa categoría (si no lo tenías ya) y **vuelves a tirar**. Si fallas, el turno pasa al siguiente jugador.
 5. El primero en conseguir los **6 quesitos** gana la partida. Si se acaba el tiempo antes, gana quien tenga **más aciertos**.
 6. En la pantalla final verás cuántas preguntas ha acertado y fallado cada jugador en cada categoría.
-7. Para jugar cada uno en su móvil, pulsa **Jugar en red**: uno crea la partida y los demás se unen con su código de 4 cifras (misma Wi‑Fi).
+7. Para jugar cada uno en su móvil, pulsa **Jugar en red** y elige **En esta Wi‑Fi** o **Por internet**: uno crea la partida y los demás se unen con su código de 6 cifras.
 8. Con **Salir** puedes abandonar la partida, guardándola para continuarla más tarde (incluso después de cerrar la app) o sin guardar.
 
 ### Más preguntas con The Trivia API (estudio previo)

@@ -13,7 +13,7 @@ import Network
 /// - El anfitrión anuncia la partida con Bonjour ("Trivial-<código>") y acepta conexiones TCP.
 /// - Los invitados buscan la partida por su código y se conectan al anfitrión.
 /// - Cada mensaje viaja como 4 bytes de longitud (big-endian) seguidos del JSON en UTF-8.
-class OnlineSession {
+class OnlineSession: GameSession {
 
     static let serviceType = "_playtrivial._tcp"
     static let maxPlayers = Player.funNames.count
@@ -51,9 +51,9 @@ class OnlineSession {
         self.code = code
     }
 
-    /// Código aleatorio de 4 cifras para la partida.
+    /// Código aleatorio de 6 cifras para la partida (también para las partidas por internet).
     static func randomCode() -> String {
-        return String(format: "%04d", Int.random(in: 0...9999))
+        return String(format: "%06d", Int.random(in: 0...999_999))
     }
 
     private static let hostLostMessage = "Se ha perdido la conexión con el anfitrión: ha cerrado la partida o ha salido de la app."
