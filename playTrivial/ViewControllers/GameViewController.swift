@@ -119,6 +119,15 @@ class GameViewController: UIViewController, UITableViewDataSource, UITableViewDe
         present(alert, animated: true)
     }
     
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        if segue.identifier == "goToVictory" {
+            let victoryViewController = segue.destination as! VictoryViewController
+            victoryViewController.onPlayAgain = { [weak self] in
+                self?.resetGame()
+            }
+        }
+    }
+    
     // MARK: - TableView
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
